@@ -45,12 +45,53 @@
   .neon-header {
     background-color: var(--dark-neon);
     color: var(--text-light);
-    padding: 20px;
+    padding: 18px 25px;
     border-radius: 6px;
-    text-align: center;
     box-shadow: 0 0 15px rgba(76, 175, 80, 0.25);
     border: 1px solid rgba(76, 175, 80, 0.3);
     margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    min-height: 76px;
+  }
+
+  .logo-badge {
+    width: 72px;
+    height: 72px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    padding: 4px;
+    box-sizing: border-box;
+  }
+
+  .logo-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .header-titles {
+    flex-grow: 1;
+    text-align: center;
+    padding-right: 72px;
+  }
+
+  @media (max-width: 650px) {
+    .neon-header {
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header-titles {
+      padding-right: 0;
+    }
   }
 
   .neon-header h1 {
@@ -151,8 +192,9 @@
   .sub-note {
     font-size: 11px;
     color: #718096;
-    margin-top: 2px;
+    margin-top: 4px;
     font-style: italic;
+    line-height: 1.4;
   }
 
   input[type="range"] {
@@ -256,8 +298,13 @@
 <div class="dashboard-container">
   
   <div class="neon-header">
-    <h1>Бухгалтерская и экономическая прибыль</h1>
-    <div class="group-info">Микроэкономика |БАиЭ | SDTE | AlmaU | 2026</div>
+    <div class="logo-badge">
+      <img src="almau.jpg" alt="AlmaU Logo">
+    </div>
+    <div class="header-titles">
+      <h1>Бухгалтерская и экономическая прибыль</h1>
+      <div class="group-info">Микроэкономика | БАиЭ | SDTE | AlmaU | 2026</div>
+    </div>
   </div>
 
   <div class="metrics-grid">
@@ -278,33 +325,35 @@
       
       <div class="control-group">
         <div class="control-labels"><span>Месячная выручка:</span><span id="lbl-rev">0 ₸</span></div>
-        <input type="range" id="input-rev" min="1500000" max="5000000" step="50000" value="2000000">
+        <input type="range" id="input-rev" min="1500000" max="5000000" step="50000" value="2500000">
       </div>
 
       <div class="control-group">
         <div class="control-labels"><span>Сырьё и материалы:</span><span id="lbl-goods">0 ₸</span></div>
-        <input type="range" id="input-goods" min="400000" max="2500000" step="20000" value="1200000">
+        <input type="range" id="input-goods" min="400000" max="2500000" step="20000" value="1000000">
       </div>
 
       <div class="control-group">
         <div class="control-labels"><span>Операционные расходы:</span><span id="lbl-op">0 ₸</span></div>
-        <input type="range" id="input-op" min="500000" max="2500000" step="20000" value="1100000">
+        <input type="range" id="input-op" min="500000" max="2500000" step="20000" value="800000">
       </div>
 
       <div class="block-title implicit">Неявные затраты (Альтернативные)</div>
 
       <div class="control-group">
         <div class="control-labels"><span>Альтернативная ЗП:</span><span id="lbl-sal">0 ₸</span></div>
-        <input type="range" id="input-sal" min="200000" max="1200000" step="20000" value="600000">
+        <input type="range" id="input-sal" min="200000" max="1200000" step="20000" value="500000">
       </div>
 
       <div class="control-group">
         <div class="control-labels">
-          <span>Собственный капитал:</span>
-          <span id="lbl-cap">13 000 000 ₸</span>
+          <span>Процент по депозиту (в мес.):</span>
+          <span id="lbl-int">150 000 ₸</span>
         </div>
-        <input type="range" id="input-cap" min="5000000" max="30000000" step="500000" value="13000000">
-        <div class="sub-note">Депозит юрлица (14% годовых / ~1.17% в мес): <strong id="lbl-int-calc" style="color:#d53f8c;">151 667 ₸/мес</strong></div>
+        <input type="range" id="input-int" min="50000" max="500000" step="10000" value="150000">
+        <div class="sub-note">
+          Актуальная средневзвешенная ставка депозита юрлиц в РК (НБ РК, ноябрь 2026): <strong style="color:#d53f8c;">15,1% годовых</strong> (~1,26% в мес., экв. вклада <strong id="lbl-equiv-cap" style="color:#2d3748;">11 920 530 ₸</strong>)
+        </div>
       </div>
     </div>
 
@@ -365,9 +414,9 @@
   const sGoods = document.getElementById('input-goods');
   const sOp = document.getElementById('input-op');
   const sSal = document.getElementById('input-sal');
-  const sCap = document.getElementById('input-cap');
+  const sInt = document.getElementById('input-int');
 
-  const RATE_ANNUAL = 0.14; // 14% годовых для юрлиц в РК
+  const CORP_DEPOSIT_RATE = 0.151; // 15.1% годовых (данные НБ РК на ноябрь 2026)
 
   function fmt(num) {
     return new Intl.NumberFormat('ru-RU').format(Math.round(num)) + ' ₸';
@@ -381,21 +430,21 @@
     const goods = parseInt(sGoods.value);
     const op = parseInt(sOp.value);
     const sal = parseInt(sSal.value);
-    const cap = parseInt(sCap.value);
-
-    // Расчет процента по депозиту от капитала за 1 месяц (14% / 12)
-    const int = cap * (RATE_ANNUAL / 12);
+    const int = parseInt(sInt.value);
 
     const buhProfit = rev - (goods + op);
     const ecoProfit = rev - (goods + op + sal + int);
+
+    // Расчет эквивалентной суммы депозита при ставке 15.1% годовых
+    const equivCap = (int * 12) / CORP_DEPOSIT_RATE;
 
     // Текстовые метки
     document.getElementById('lbl-rev').innerText = fmt(rev);
     document.getElementById('lbl-goods').innerText = fmt(goods);
     document.getElementById('lbl-op').innerText = fmt(op);
     document.getElementById('lbl-sal').innerText = fmt(sal);
-    document.getElementById('lbl-cap').innerText = fmt(cap);
-    document.getElementById('lbl-int-calc').innerText = fmt(int) + '/мес';
+    document.getElementById('lbl-int').innerText = fmt(int);
+    document.getElementById('lbl-equiv-cap').innerText = fmt(equivCap);
 
     // Верхние блоки
     const tBuh = document.getElementById('top-buh-txt');
@@ -457,7 +506,7 @@
     }
   }
 
-  [sRev, sGoods, sOp, sSal, sCap].forEach(slider => slider.addEventListener('input', calculate));
+  [sRev, sGoods, sOp, sSal, sInt].forEach(slider => slider.addEventListener('input', calculate));
   calculate();
 </script>
 
