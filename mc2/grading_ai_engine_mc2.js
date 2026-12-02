@@ -4,6 +4,7 @@
  * - Счётчик слов: рекомендовано 30–50 слов (без жёсткой блокировки при >50 слов)
  * - Анти-ИИ скоринг, проверка опоры на расчётные цифры варианта и логирование вставки
  * - Синхронизация прогресса между 4 заданиями в localStorage и отправка в Google Apps Script
+ * - Защита входа на РК-2 по паролю
  */
 
 const WEBHOOK_URL_MC2 = "https://script.google.com/macros/s/AKfycbxSt6wp-J5vQowpmvs7BIVsS_2oIW5G3GJzy4gOjDbxKOBemB4HWF7FU7KXA8PHoNIK/exec";
@@ -166,7 +167,6 @@ function attachAntiCheatTextarea(textareaId, badgeId) {
 
   ta.addEventListener('paste', (e) => {
     tracker.pasteCount++;
-    // Блокируем прямую вставку чужого/ИИ текста, но фиксируем попытку
     e.preventDefault();
     badge.textContent = '⚠ Вставка отключена — сформулируйте вывод своими словами (30–50 слов)';
     badge.style.color = '#fb7185';
@@ -220,41 +220,50 @@ async function submitTaskResultMC2(taskKey, taskResultObj, statusEl) {
   }
 }
 
-
 function initStudentSelector(onVariantChange) {
   const sel = document.getElementById('student-select');
   const state = getMC2State();
-  sel.innerHTML = STUDENTS_MC2.map(s =>
-    `<option value="${s.id}" ${s.id === state.studentId ? 'selected' : ''}>Вариант №${s.id} — ${s.name}</option>`
-  ).join('');
+  if (sel) {
+    sel.innerHTML = STUDENTS_MC2.map(s =>
+      `<option value="${s.id}" ${s.id === state.studentId ? 'selected' : ''}>Вариант №${s.id} — ${s.name}</option>`
+    ).join('');
+  }
 
   function refreshProgress() {
     const st = getMC2State();
     const done = Object.keys(st.tasks || {}).length;
-    const sum = ['task1','task2','task3','task4'].reduce((acc, k) => acc + (st.tasks[k] ? Number(st.tasks[k].score||0) : 0), 0);
+    const sum = ['task1', 'task2', 'task3', 'task4'].reduce((acc, k) => {
+      return acc + (st.tasks[k] ? Number(st.tasks[k].score || 0) : 0);
+    }, 0);
     const badge = document.getElementById('global-progress-badge');
     if (badge) badge.textContent = `Сдано: ${done}/4 (${sum.toFixed(1)} б.)`;
   }
   refreshProgress();
 
-  sel.addEventListener('change', () => {
-    const id = Number(sel.value);
-    const found = STUDENTS_MC2.find(s => s.id === id) || STUDENTS_MC2[0];
-    const st = getMC2State();
-    st.studentId = found.id;
-    st.studentName = found.name;
-    saveMC2State(st);
-    onVariantChange(found.id);
-  });
+  if (sel) {
+    sel.addEventListener('change', () => {
+      const id = Number(sel.value);
+      const found = STUDENTS_MC2.find(s => s.id === id) || STUDENTS_MC2[0];
+      const st = getMC2State();
+      st.studentId = found.id;
+      st.studentName = found.name;
+      saveMC2State(st);
+      if (typeof onVariantChange === 'function') onVariantChange(found.id);
+    });
+  }
+
+  if (typeof onVariantChange === 'function') onVariantChange(state.studentId);
+  return refreshProgress;
+}
+
 const MC2_ACCESS_CODE = "MICMC2BA";
 const MC2_AUTH_KEY = "almau_micro_mc2_unlocked_v1";
 
 function enforceMC2Gate() {
   if (localStorage.getItem(MC2_AUTH_KEY) === "1") return;
 
-  // Скрываем основной контент до ввода пароля
-  const prevDisplay = document.body.style.display;
-  document.body.style.overflow = "hidden";
+  const prevOverflow = document.body ? document.body.style.overflow : "";
+  if (document.body) document.body.style.overflow = "hidden";
 
   const gate = document.createElement("div");
   gate.id = "mc2-access-gate";
@@ -302,7 +311,7 @@ function enforceMC2Gate() {
     const val = (input.value || "").trim().toUpperCase();
     if (val === MC2_ACCESS_CODE) {
       localStorage.setItem(MC2_AUTH_KEY, "1");
-      document.body.style.overflow = prevDisplay || "";
+      if (document.body) document.body.style.overflow = prevOverflow || "";
       gate.remove();
     } else {
       err.textContent = "Неверный пароль. Проверьте код доступа для РК-2.";
@@ -323,7 +332,4 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", enforceMC2Gate);
 } else {
   enforceMC2Gate();
-}
-  onVariantChange(state.studentId);
-  return refreshProgress;
 }
