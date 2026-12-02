@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>РК-2 • Задание 2: Дуополия и кривые реакции</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="grading_ai_engine_mc2.js"></script>
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background: radial-gradient(circle at top, #1b1e26 0%, #0b0c10 100%); color: #e2e8f0; min-height: 100vh; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .panel { background: #14171f; border: 1px solid #2a303d; box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
+        .retro-box { background: #0e1015; border: 1px solid #262b36; border-radius: 8px; padding: 8px 10px; }
+        .retro-ticks { height: 4px; background: repeating-linear-gradient(90deg, #475569, #475569 1px, transparent 1px, transparent 8px); margin-bottom: 4px; opacity: 0.6; }
+        input[type="range"].retro-range { -webkit-appearance: none; width: 100%; background: #1e222b; height: 6px; border-radius: 3px; outline: none; }
+        input[type="range"].retro-range::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 22px; background: #38bdf8; border: 1px solid #bae6fd; border-radius: 2px; cursor: pointer; box-shadow: 0 0 8px rgba(56,189,248,0.8); }
+    </style>
+</head>
+<body class="p-3 md:p-4">
+
+    <div class="max-w-7xl mx-auto mb-3 bg-[#14171f] border border-slate-700/80 rounded-xl p-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">РК-2 • МИКРОЭКОНОМИКА</span>
+                <label for="student-select" class="text-xs font-semibold text-slate-300">Студент (вариант):</label>
+                <select id="student-select" class="bg-[#0d0f14] text-amber-300 font-semibold text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 focus:outline-none focus:border-amber-400"></select>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+                <span class="text-slate-400">Регламент: <b class="text-slate-200">70 мин</b> (4 × 25 = 100 б.)</span>
+                <span id="global-progress-badge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">Сдано: 0/4</span>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5">
+            <div class="flex flex-wrap gap-1.5">
+                <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 1: Монополия (MR=MC)</a>
+<a href="task2_duopoly.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20">Задание 2: Дуополия Курно</a>
+<a href="task3_regulation.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 3: Антимонопольное регулирование</a>
+<a href="task4_mpl.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 4: Предельный продукт труда (MPL)</a>
+
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono">Стартовое положение ползунков: минимальное (настройте по условию)</div>
+        </div>
+    </div>
+    
+
+<main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <!-- Left Column: Case + Sliders -->
+    <section class="lg:col-span-5 panel rounded-xl p-4 flex flex-col justify-between space-y-3">
+        <div>
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                <h1 class="text-sm font-extrabold text-sky-400 uppercase tracking-wide">Задание 2 (25 баллов): Дуополия Курно</h1>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[11px]">q₁* = BR₁(q₂)</span>
+            </div>
+
+            <div class="bg-[#0e1015] border-l-4 border-sky-400 rounded-r-lg p-3 mb-3 text-xs leading-relaxed">
+                <div class="font-bold text-sky-300 mb-1" id="case-title">Кейс варианта</div>
+                <p class="text-slate-300 mb-2" id="case-desc"></p>
+                <div class="grid grid-cols-2 gap-1.5 bg-[#151922] p-2 rounded border border-slate-800 font-mono text-[11px]" id="case-params"></div>
+            </div>
+
+            <!-- Sliders (all start at minimum!) -->
+            <div class="space-y-2.5 text-xs">
+                <div class="retro-box">
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-slate-300">1. Макс. цена спроса (a):</span>
+                        <span class="mono font-bold text-sky-400" id="val-a">60</span>
+                    </div>
+                    <div class="retro-ticks"></div>
+                    <input type="range" id="sl-a" class="retro-range" min="60" max="150" step="2" value="60">
+                </div>
+
+                <div class="retro-box">
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-slate-300">2. Предельные издержки фирм (MC):</span>
+                        <span class="mono font-bold text-emerald-400" id="val-mc">10</span>
+                    </div>
+                    <div class="retro-ticks"></div>
+                    <input type="range" id="sl-mc" class="retro-range" min="10" max="50" step="2" value="10">
+                </div>
+
+                <div class="retro-box border-amber-500/30">
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-amber-300">3. Выпуск конкурента (q₂):</span>
+                        <span class="mono font-bold text-amber-400" id="val-q2">0</span>
+                    </div>
+                    <div class="retro-ticks"></div>
+                    <input type="range" id="sl-q2" class="retro-range" min="0" max="60" step="1" value="0">
+                </div>
+
+                <div class="retro-box border-purple-500/30">
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-purple-300">4. Наш выпуск (q₁):</span>
+                        <span class="mono font-bold text-purple-400" id="val-q1">0</span>
+                    </div>
+                    <div class="retro-ticks"></div>
+                    <input type="range" id="sl-q1" class="retro-range" min="0" max="60" step="1" value="0">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-400">
+            <b class="text-slate-200">Формула кривой реакции:</b> Рыночная цена <span class="mono text-sky-300">P = a − (q₁ + q₂)</span>. Наилучший ответ Фирмы 1 на выпуск конкурента <span class="mono text-amber-300">q₂</span> составляет <span class="mono text-emerald-300">BR₁(q₂) = (a − MC − q₂) / 2</span>.
+        </div>
+    </section>
+
+    <!-- Right Column -->
+    <section class="lg:col-span-7 panel rounded-xl p-4 flex flex-col justify-between space-y-3">
+        <div>
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-2">
+                <h2 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Кривые реакции (Best Response) и равновесие Нэша</h2>
+                <span class="mono text-[11px] text-slate-400">q₁*(Nash) = q₂*(Nash) = (a − MC) / 3</span>
+            </div>
+
+            <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
+                <svg id="svg-cournot" viewBox="0 0 540 250" class="w-full h-auto"></svg>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 mt-2.5 text-center">
+                <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] text-slate-400 uppercase">Рыночная цена P</div>
+                    <div class="mono text-sm font-bold text-sky-400" id="kpi-p">—</div>
+                </div>
+                <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] text-slate-400 uppercase">Оптим. ответ BR₁(q₂)</div>
+                    <div class="mono text-sm font-bold text-amber-300" id="kpi-br1">—</div>
+                </div>
+                <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] text-slate-400 uppercase">Наша прибыль π₁</div>
+                    <div class="mono text-sm font-bold text-emerald-400" id="kpi-pi1">—</div>
+                </div>
+                <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
+                    <div class="text-[10px] text-slate-400 uppercase">Прибыль соседа π₂</div>
+                    <div class="mono text-sm font-bold text-purple-300" id="kpi-pi2">—</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-[#0e1015] border border-slate-700/80 rounded-xl p-3 space-y-2.5 text-xs">
+            <div class="font-bold text-emerald-400 uppercase tracking-wide">Блок ответа студента (25 баллов):</div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
+                        Шаг 2 (5 б.): Рассчитайте нашу прибыль <span class="text-emerald-400 font-mono">π₁</span> при заданном выпуске конкурента <span class="text-amber-300 font-mono">q₂</span> и нашем наилучшем ответе <span class="text-purple-300 font-mono">q₁ = BR₁(q₂)</span>:
+                    </label>
+                    <input type="number" step="0.1" id="input-pi1" placeholder="Например: 625" class="w-full bg-[#161a23] border border-slate-700 rounded-lg px-3 py-1.5 mono text-sm text-white focus:outline-none focus:border-sky-400">
+                    <div class="text-[10px] text-slate-500 mt-0.5">Формула: π₁ = (P − MC) × q₁, где P = a − (q₁ + q₂)</div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[11px] text-slate-300 font-semibold">Шаг 3 (10 б.): Вывод (30–50 слов):</label>
+                        <span id="word-badge-2" class="text-[10px] font-mono px-2 py-0.5 rounded border border-slate-700">0 слов</span>
+                    </div>
+                    <textarea id="essay-2" rows="3" placeholder="Объясните, как выпуск конкурента q₂ влияет на нашу остаточную цену и прибыль, и чем исход отличается от равновесия Нэша (укажите цифры)..." class="w-full bg-[#161a23] border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-sky-400"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button id="btn-submit-2" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-500/20">
+                    Проверить и отправить Задание 2
+                </button>
+                <div id="status-2" class="text-[11px] text-slate-300"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+const CASES_T2 = [
+  { title: "1. Дуополия производителей бутилированной минеральной воды", a: 100, mc: 20, q2: 30 },
+  { title: "2. Два конкурирующих оператора каршеринга в мегаполисе", a: 110, mc: 20, q2: 30 },
+  { title: "3. Дуополия поставщиков авиационного керосина в регионе", a: 120, mc: 30, q2: 30 },
+  { title: "4. Два крупных производителя цемента в строительном кластере", a: 90, mc: 10, q2: 20 },
+  { title: "5. Дуополия облачных дата-центров для финтех-сектора", a: 130, mc: 30, q2: 40 },
+  { title: "6. Два производителя литий-ионных аккумуляторных ячеек", a: 100, mc: 30, q2: 20 },
+  { title: "7. Дуополия логистических хабов на приграничном переходе", a: 110, mc: 30, q2: 20 },
+  { title: "8. Два поставщика промышленных газовых турбин", a: 120, mc: 40, q2: 20 },
+  { title: "9. Дуополия производителей минеральных удобрений", a: 140, mc: 40, q2: 40 },
+  { title: "10. Два оператора морских контейнерных линий на маршруте", a: 130, mc: 40, q2: 30 },
+  { title: "11. Дуополия производителей стеклотары для пищевой отрасли", a: 90, mc: 20, q2: 20 },
+  { title: "12. Два завода по выпуску алюминиевого профиля", a: 100, mc: 20, q2: 40 },
+  { title: "13. Дуополия поставщиков оптоволоконного кабеля", a: 110, mc: 20, q2: 40 },
+  { title: "14. Два производителя холодильного оборудования для ритейла", a: 120, mc: 20, q2: 40 },
+  { title: "15. Дуополия региональных мукомольных комбинатов", a: 130, mc: 20, q2: 50 },
+  { title: "16. Два производителя солнечных фотоэлектрических панелей", a: 140, mc: 30, q2: 50 },
+  { title: "17. Дуополия операторов спутникового мониторинга транспорта", a: 110, mc: 40, q2: 20 },
+  { title: "18. Два производителя композитных труб высокого давления", a: 120, mc: 30, q2: 40 },
+  { title: "19. Дуополия специализированных агрохимических лабораторий", a: 100, mc: 10, q2: 30 }
+];
+
+let currentCase2 = CASES_T2[0];
+const pasteTracker2 = attachAntiCheatTextarea('essay-2', 'word-badge-2');
+
+function loadVariant2(variantId) {
+    currentCase2 = CASES_T2[(variantId - 1) % CASES_T2.length];
+    document.getElementById('case-title').textContent = currentCase2.title;
+    document.getElementById('case-desc').textContent =
+        `На рынке действуют две симметричные фирмы. Установите параметры спроса и издержек вашего варианта, зафиксируйте заявленный выпуск конкурента q₂ и подберите наш оптимальный выпуск q₁ = BR₁(q₂).`;
+    document.getElementById('case-params').innerHTML = `
+        <div>Спрос: <span class="text-sky-400 font-bold">a = ${currentCase2.a}</span> (P = ${currentCase2.a} − Q)</div>
+        <div>Издержки: <span class="text-emerald-400 font-bold">MC = ${currentCase2.mc}</span></div>
+        <div>Выпуск соседа: <span class="text-amber-400 font-bold">q₂ = ${currentCase2.q2}</span></div>
+        <div>Цель: <span class="text-purple-400 font-bold">Найти q₁ = BR₁(q₂)</span></div>
+    `;
+    document.getElementById('sl-a').value = 60;
+    document.getElementById('sl-mc').value = 10;
+    document.getElementById('sl-q2').value = 0;
+    document.getElementById('sl-q1').value = 0;
+    updateSim2();
+}
+
+function updateSim2() {
+    const a = Number(document.getElementById('sl-a').value);
+    const mc = Number(document.getElementById('sl-mc').value);
+    const q2 = Number(document.getElementById('sl-q2').value);
+    const q1 = Number(document.getElementById('sl-q1').value);
+
+    document.getElementById('val-a').textContent = a;
+    document.getElementById('val-mc').textContent = mc;
+    document.getElementById('val-q2').textContent = q2;
+    document.getElementById('val-q1').textContent = q1;
+
+    const p = Math.max(0, a - (q1 + q2));
+    const br1 = Math.max(0, (a - mc - q2) / 2);
+    const pi1 = (p - mc) * q1;
+    const pi2 = (p - mc) * q2;
+
+    document.getElementById('kpi-p').textContent = p.toFixed(1);
+    document.getElementById('kpi-br1').textContent = br1.toFixed(1);
+    document.getElementById('kpi-pi1').textContent = pi1.toFixed(0);
+    document.getElementById('kpi-pi1').style.color = pi1 >= 0 ? '#34d399' : '#f87171';
+    document.getElementById('kpi-pi2').textContent = pi2.toFixed(0);
+
+    // Draw Cournot Best Response SVG
+    const svg = document.getElementById('svg-cournot');
+    const maxQ = 80;
+    const gx = v => 55 + (Math.min(maxQ, v) / maxQ) * 440;
+    const gy = v => 215 - (Math.min(maxQ, v) / maxQ) * 185;
+
+    const monQ = Math.max(0, (a - mc) / 2);
+    const monAll = Math.max(0, a - mc);
+    const nashQ = Math.max(0, (a - mc) / 3);
+
+    let html = `
+        <line x1="55" y1="215" x2="515" y2="215" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="55" y1="20" x2="55" y2="215" stroke="#64748b" stroke-width="1.5"/>
+        <text x="285" y="242" fill="#94a3b8" font-size="11" text-anchor="middle">Наш выпуск q₁</text>
+        <text x="16" y="120" fill="#94a3b8" font-size="11" transform="rotate(-90 16 120)" text-anchor="middle">Выпуск конкурента q₂</text>
+    `;
+
+    [20, 40, 60, 80].forEach(v => {
+        html += `<line x1="55" y1="${gy(v)}" x2="505" y2="${gy(v)}" stroke="#1e2430" stroke-width="1"/>
+                 <text x="48" y="${gy(v)+4}" fill="#64748b" font-size="9.5" text-anchor="end">${v}</text>
+                 <text x="${gx(v)}" y="229" fill="#64748b" font-size="9.5" text-anchor="middle">${v}</text>`;
+    });
+
+    // BR1: q1 = (a - mc - q2)/2 => at q2=0, q1=monQ; at q1=0, q2=monAll
+    html += `<line x1="${gx(monQ)}" y1="${gy(0)}" x2="${gx(0)}" y2="${gy(Math.min(maxQ, monAll))}" stroke="#38bdf8" stroke-width="2.5"/>
+             <text x="${gx(monQ)+5}" y="${gy(0)-5}" fill="#38bdf8" font-size="11" font-weight="bold">BR₁(q₂)</text>`;
+
+    // BR2: q2 = (a - mc - q1)/2 => at q1=0, q2=monQ; at q2=0, q1=monAll
+    html += `<line x1="${gx(0)}" y1="${gy(monQ)}" x2="${gx(Math.min(maxQ, monAll))}" y2="${gy(0)}" stroke="#fb7185" stroke-width="2" stroke-dasharray="4,3"/>
+             <text x="${gx(0)+6}" y="${gy(monQ)-5}" fill="#fb7185" font-size="11" font-weight="bold">BR₂(q₁)</text>`;
+
+    // Nash Equilibrium point
+    html += `<circle cx="${gx(nashQ)}" cy="${gy(nashQ)}" r="5" fill="#34d399"/>
+             <text x="${gx(nashQ)+7}" y="${gy(nashQ)-6}" fill="#34d399" font-size="10" font-weight="bold">Nash (${nashQ.toFixed(1)}; ${nashQ.toFixed(1)})</text>`;
+
+    // Active strategy point (q1, q2)
+    html += `<line x1="${gx(q1)}" y1="${gy(q2)}" x2="${gx(q1)}" y2="215" stroke="#fbbf24" stroke-dasharray="3,3"/>
+             <line x1="55" y1="${gy(q2)}" x2="${gx(q1)}" y2="${gy(q2)}" stroke="#fbbf24" stroke-dasharray="3,3"/>
+             <circle cx="${gx(q1)}" cy="${gy(q2)}" r="6.5" fill="#fbbf24" stroke="#0b0c10" stroke-width="1.5"/>
+             <text x="${gx(q1)+8}" y="${gy(q2)+13}" fill="#fbbf24" font-size="10.5" font-weight="bold">Текущая (${q1}; ${q2})</text>`;
+
+    svg.innerHTML = html;
+}
+
+['sl-a', 'sl-mc', 'sl-q2', 'sl-q1'].forEach(id => document.getElementById(id).addEventListener('input', updateSim2));
+
+const refreshProg2 = initStudentSelector(loadVariant2);
+
+document.getElementById('btn-submit-2').addEventListener('click', () => {
+    const a = Number(document.getElementById('sl-a').value);
+    const mc = Number(document.getElementById('sl-mc').value);
+    const q2 = Number(document.getElementById('sl-q2').value);
+    const q1 = Number(document.getElementById('sl-q1').value);
+
+    const optQ1 = (currentCase2.a - currentCase2.mc - currentCase2.q2) / 2;
+    const optP = currentCase2.a - (optQ1 + currentCase2.q2);
+    const truePi1 = (optP - currentCase2.mc) * optQ1;
+
+    let simScore = 0;
+    if (a === currentCase2.a) simScore += 2.5;
+    if (mc === currentCase2.mc) simScore += 2.5;
+    if (q2 === currentCase2.q2) simScore += 2.5;
+    if (Math.abs(q1 - optQ1) <= 1) simScore += 2.5;
+
+    const userPi1 = parseFloat(document.getElementById('input-pi1').value);
+    let calcScore = 0;
+    if (!isNaN(userPi1) && Math.abs(userPi1 - truePi1) <= Math.max(3, truePi1 * 0.03)) {
+        calcScore = 5;
+    } else if (!isNaN(userPi1) && Math.abs(userPi1 - truePi1) <= truePi1 * 0.1) {
+        calcScore = 2.5;
+    }
+
+    const essayText = document.getElementById('essay-2').value;
+    const essayEval = evaluateEssayMC2(
+        essayText,
+        [optQ1, optP, truePi1],
+        [['конкурент', 'сосед', 'q2'], ['реакц', 'ответ', 'br'], ['цен', 'выпуск'], ['прибыл', 'нэш']],
+        pasteTracker2.pasteCount
+    );
+
+    const totalTask2 = Math.round((simScore + calcScore + essayEval.score) * 10) / 10;
+    const breakdown = `Симулятор:${simScore}/10 | Прибыль π₁:${calcScore}/5 (эталон ${truePi1.toFixed(1)}) | Эссе:${essayEval.score}/10`;
+
+    submitTaskResultMC2('task2', {
+        score: totalTask2,
+        breakdown,
+        words: essayEval.words,
+        aiRisk: essayEval.aiRisk,
+        essay: essayText
+    }, document.getElementById('status-2')).then(refreshProg2);
+});
+</script>
+</body>
+</html>

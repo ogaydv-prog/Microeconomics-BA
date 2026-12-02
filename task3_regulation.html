@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>РК-2 • Задание 3: Антимонопольное регулирование</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="grading_ai_engine_mc2.js"></script>
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background: radial-gradient(circle at center, #1b1c22 0%, #0c0d0e 100%); color: #e2e8f0; min-height: 100vh; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .maya-border { background: #141519; border: 1px solid rgba(197, 160, 89, 0.35); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
+        .retro-slider-container { background: #101114; padding: 6px 9px; border-radius: 6px; border: 1px solid #2a2d37; box-shadow: inset 0 2px 5px rgba(0,0,0,0.8); }
+        .retro-ticks { height: 3px; background: repeating-linear-gradient(90deg, #475569, #475569 1px, transparent 1px, transparent 8px); margin-bottom: 4px; opacity: 0.6; }
+        input[type="range"].retro-range { -webkit-appearance: none; width: 100%; background: #1f222a; height: 5px; border-radius: 3px; outline: none; border: 1px solid #334155; }
+        input[type="range"].retro-range::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 20px; background: #ef4444; border: 1px solid #fca5a5; border-radius: 2px; cursor: pointer; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
+        .vintage-switch { position: relative; display: inline-block; width: 42px; height: 20px; }
+        .vintage-switch input { opacity: 0; width: 0; height: 0; }
+        .vintage-slider { position: absolute; cursor: pointer; inset: 0; background-color: #262933; transition: .3s; border-radius: 20px; border: 1px solid #475569; }
+        .vintage-slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: #94a3b8; transition: .3s; border-radius: 50%; }
+        input:checked + .vintage-slider { background-color: #c5a059; border-color: #fef08a; }
+        input:checked + .vintage-slider:before { transform: translateX(22px); background-color: #1e293b; }
+    </style>
+</head>
+<body class="p-3 md:p-4">
+
+    <div class="max-w-7xl mx-auto mb-3 bg-[#14171f] border border-slate-700/80 rounded-xl p-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">РК-2 • МИКРОЭКОНОМИКА</span>
+                <label for="student-select" class="text-xs font-semibold text-slate-300">Студент (вариант):</label>
+                <select id="student-select" class="bg-[#0d0f14] text-amber-300 font-semibold text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 focus:outline-none focus:border-amber-400"></select>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+                <span class="text-slate-400">Регламент: <b class="text-slate-200">70 мин</b> (4 × 25 = 100 б.)</span>
+                <span id="global-progress-badge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">Сдано: 0/4</span>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5">
+            <div class="flex flex-wrap gap-1.5">
+                <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 1: Монополия (MR=MC)</a>
+<a href="task2_duopoly.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 2: Дуополия Курно</a>
+<a href="task3_regulation.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20">Задание 3: Антимонопольное регулирование</a>
+<a href="task4_mpl.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 4: Предельный продукт труда (MPL)</a>
+
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono">Стартовое положение ползунков: минимальное (настройте по условию)</div>
+        </div>
+    </div>
+    
+
+<main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <!-- Left Column: Case & Controls -->
+    <section class="lg:col-span-5 maya-border p-4 rounded-xl flex flex-col justify-between space-y-3 text-xs">
+        <div>
+            <div class="flex items-center justify-between border-b border-amber-500/20 pb-2 mb-3">
+                <h1 class="text-sm font-extrabold text-[#c5a059] uppercase tracking-wide">Задание 3 (25 баллов): Регулирование монополии</h1>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[11px]">Потолок цен Ph</span>
+            </div>
+
+            <!-- Individual Hypothetical Market Case -->
+            <div class="bg-[#0e0f13] border-l-4 border-[#c5a059] rounded-r-lg p-3 mb-3 leading-relaxed">
+                <div class="font-bold text-[#e6c278] mb-1" id="case-title">Гипотетический рынок</div>
+                <p class="text-slate-300 mb-2" id="case-desc"></p>
+                <div class="grid grid-cols-2 gap-1.5 bg-[#15171d] p-2 rounded border border-slate-800 font-mono text-[11px]" id="case-params"></div>
+            </div>
+
+            <!-- Sliders (all start at minimum) -->
+            <div class="space-y-2.5">
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-slate-300">1. Макс. цена спроса (a):</span>
+                        <span class="text-[#c5a059] font-bold font-mono text-sm" id="a-val">60</span>
+                    </div>
+                    <div class="retro-slider-container">
+                        <div class="retro-ticks"></div>
+                        <input type="range" id="a-slider" class="retro-range" min="60" max="120" step="2" value="60">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-slate-300">2. Базовые издержки (MC0):</span>
+                        <span class="text-[#c5a059] font-bold font-mono text-sm" id="mc-val">10</span>
+                    </div>
+                    <div class="retro-slider-container">
+                        <div class="retro-ticks"></div>
+                        <input type="range" id="mc-slider" class="retro-range" min="10" max="40" step="2" value="10">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-[#101115] p-2 rounded-lg border border-slate-800 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-slate-300">Излишки (CS, PS)</span>
+                        <label class="vintage-switch">
+                            <input type="checkbox" id="welfare-toggle" checked>
+                            <span class="vintage-slider"></span>
+                        </label>
+                    </div>
+                    <div class="bg-[#101115] p-2 rounded-lg border border-amber-500/30 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-amber-300">Ввести потолок Ph</span>
+                        <label class="vintage-switch">
+                            <input type="checkbox" id="reg-toggle">
+                            <span class="vintage-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="ph-container" class="bg-[#101115] p-2.5 rounded-lg border border-red-900/40 hidden">
+                    <div class="flex justify-between mb-1">
+                        <span class="font-semibold text-red-400">3. Предельный тариф (Ph):</span>
+                        <span class="text-red-400 font-bold font-mono text-sm" id="ph-val">20</span>
+                    </div>
+                    <div class="retro-slider-container">
+                        <div class="retro-ticks"></div>
+                        <input type="range" id="ph-slider" class="retro-range" min="20" max="80" step="1" value="20">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-2.5 bg-[#0f1013] rounded-lg border border-slate-800 text-[11px] space-y-1 text-slate-300">
+            <div class="font-bold text-[#c5a059]">Уравнения модели:</div>
+            <div>• Обратный спрос: <span class="mono text-sky-400">P = a − 0.5·Q</span></div>
+            <div>• Предельные издержки: <span class="mono text-emerald-400">MC = MC0 + 0.3·Q</span></div>
+            <div>• Площадь треугольника CS: <span class="mono text-blue-300">CS = 0.5 × (a − P) × Q</span></div>
+        </div>
+    </section>
+
+    <!-- Right Column: SVG + Live Welfare Metrics + Submission -->
+    <section class="lg:col-span-7 maya-border p-4 rounded-xl flex flex-col justify-between space-y-3">
+        <div>
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-2">
+                <h2 class="text-xs font-extrabold text-red-400 uppercase tracking-wider">Антимонопольное регулирование и общественное благосостояние</h2>
+                <span class="text-[11px] text-slate-400 font-mono" id="regime-badge">Режим: Нерегулируемая монополия</span>
+            </div>
+
+            <div class="bg-[#181a20] rounded-lg border border-slate-800 p-2">
+                <svg viewBox="0 0 340 215" class="w-full h-auto select-none" id="graph-svg">
+                    <g stroke="#475569" stroke-width="0.6" stroke-dasharray="4,4" opacity="0.35">
+                        <line x1="42" y1="18" x2="317" y2="18" />
+                        <line x1="42" y1="51" x2="317" y2="51" />
+                        <line x1="42" y1="84" x2="317" y2="84" />
+                        <line x1="42" y1="117" x2="317" y2="117" />
+                        <line x1="42" y1="150" x2="317" y2="150" />
+                        <line x1="42" y1="183" x2="317" y2="183" />
+                    </g>
+                    <g fill="#94a3b8" font-size="5.5" font-weight="600" text-anchor="end" id="y-axis-labels"></g>
+                    <g fill="#94a3b8" font-size="5.5" font-weight="600" text-anchor="middle" id="x-axis-labels"></g>
+
+                    <polygon id="cs-area" points="" fill="#3b82f6" fill-opacity="0.38" />
+                    <polygon id="ps-area" points="" fill="#22c55e" fill-opacity="0.38" />
+                    <polygon id="dwl-triangle" points="" fill="#ef4444" fill-opacity="0.72" />
+
+                    <line x1="42" y1="183" x2="330" y2="183" stroke="#64748b" stroke-width="1.5" />
+                    <line x1="42" y1="10" x2="42" y2="183" stroke="#64748b" stroke-width="1.5" />
+                    <text x="8" y="13" fill="#cbd5e1" font-size="6.5" font-weight="bold">P</text>
+                    <text x="322" y="203" fill="#cbd5e1" font-size="6.5" font-weight="bold">Q</text>
+
+                    <line id="line-D" x1="42" y1="18" x2="317" y2="183" stroke="#60a5fa" stroke-width="2.2" />
+                    <line id="line-MR" x1="42" y1="18" x2="179" y2="183" stroke="#f87171" stroke-width="1.8" stroke-dasharray="3,3" />
+                    <line id="line-MC" x1="42" y1="150" x2="317" y2="51" stroke="#4ade80" stroke-width="2.2" />
+                    <line id="line-Ph" x1="42" y1="84" x2="330" y2="84" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3" style="display:none;" />
+
+                    <line id="proj-P" x1="42" y1="84" x2="120" y2="84" stroke="#94a3b8" stroke-dasharray="2,2" />
+                    <line id="proj-Q" x1="120" y1="84" x2="120" y2="183" stroke="#94a3b8" stroke-dasharray="2,2" />
+
+                    <text id="lbl-axis-P" x="38" y="84" fill="#93c5fd" font-size="5.5" font-weight="bold" text-anchor="end">P</text>
+                    <text id="lbl-axis-Q" x="120" y="203" fill="#93c5fd" font-size="5.5" font-weight="bold" text-anchor="middle">Q</text>
+
+                    <circle id="pt-active" cx="0" cy="0" r="4.2" fill="#3b82f6" />
+                    <circle id="pt-C" cx="0" cy="0" r="3.8" fill="#22c55e" />
+
+                    <text x="319" y="179" fill="#60a5fa" font-size="7" font-weight="bold">D</text>
+                    <text x="182" y="179" fill="#f87171" font-size="7" font-weight="bold">MR</text>
+                    <text x="319" y="47" fill="#4ade80" font-size="7" font-weight="bold">MC</text>
+                </svg>
+            </div>
+
+            <!-- Live Welfare Cards -->
+            <div class="grid grid-cols-5 gap-2 mt-2.5 text-center">
+                <div class="bg-[#0e0f13] border border-slate-800 rounded-lg p-1.5">
+                    <div class="text-[9px] text-slate-400 uppercase">Цена P</div>
+                    <div class="mono text-xs font-bold text-sky-400" id="kpi-p">—</div>
+                </div>
+                <div class="bg-[#0e0f13] border border-slate-800 rounded-lg p-1.5">
+                    <div class="text-[9px] text-slate-400 uppercase">Выпуск Q</div>
+                    <div class="mono text-xs font-bold text-amber-300" id="kpi-q">—</div>
+                </div>
+                <div class="bg-[#0e0f13] border border-slate-800 rounded-lg p-1.5">
+                    <div class="text-[9px] text-blue-300 uppercase">Излишек CS</div>
+                    <div class="mono text-xs font-bold text-blue-400" id="kpi-cs">—</div>
+                </div>
+                <div class="bg-[#0e0f13] border border-slate-800 rounded-lg p-1.5">
+                    <div class="text-[9px] text-emerald-300 uppercase">Излишек PS</div>
+                    <div class="mono text-xs font-bold text-emerald-400" id="kpi-ps">—</div>
+                </div>
+                <div class="bg-[#0e0f13] border border-slate-800 rounded-lg p-1.5">
+                    <div class="text-[9px] text-red-300 uppercase">Потери DWL</div>
+                    <div class="mono text-xs font-bold text-red-400" id="kpi-dwl">—</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submission Form -->
+        <div class="bg-[#0e0f13] border border-slate-700/80 rounded-xl p-3 space-y-2.5 text-xs">
+            <div class="font-bold text-emerald-400 uppercase tracking-wide">Блок ответа студента (25 баллов):</div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
+                        Шаг 2 (5 б.): Рассчитайте <span class="text-blue-400">Излишек потребителя (CS)</span> после введения потолка цен <span class="text-amber-300 font-mono">Ph</span>:
+                    </label>
+                    <input type="number" step="0.1" id="input-cs" placeholder="Например: 1600" class="w-full bg-[#161a23] border border-slate-700 rounded-lg px-3 py-1.5 mono text-sm text-white focus:outline-none focus:border-amber-400">
+                    <div class="text-[10px] text-slate-500 mt-0.5">Формула: CS = 0.5 × (a − Ph) × Q(Ph), где Q(Ph) = (a − Ph) / 0.5</div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[11px] text-slate-300 font-semibold">Шаг 3 (10 б.): Вывод (30–50 слов):</label>
+                        <span id="word-badge-3" class="text-[10px] font-mono px-2 py-0.5 rounded border border-slate-700">0 слов</span>
+                    </div>
+                    <textarea id="essay-3" rows="3" placeholder="Объясните, как потолок цен Ph изменил выпуск Q, излишек потребителя CS и потери DWL, и что будет при занижении Ph ниже MC (укажите цифры)..." class="w-full bg-[#161a23] border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button id="btn-submit-3" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-500/20">
+                    Проверить и отправить Задание 3
+                </button>
+                <div id="status-3" class="text-[11px] text-slate-300"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+const CASES_T3 = [
+  { title: "1. Централизованное теплоснабжение жилого массива", a: 80, mc0: 14, ph: 40 },
+  { title: "2. Холодное водоснабжение и водоотведение города", a: 84, mc0: 16, ph: 44 },
+  { title: "3. Социально значимый хлеб (формовой из муки 1 сорта)", a: 76, mc0: 12, ph: 36 },
+  { title: "4. Аренда студенческого жилья в кампусном районе", a: 90, mc0: 18, ph: 48 },
+  { title: "5. Мобильный интернет и базовые тарифы связи", a: 88, mc0: 16, ph: 46 },
+  { title: "6. Жизненно необходимые лекарственные препараты (инсулин)", a: 96, mc0: 20, ph: 50 },
+  { title: "7. Магистральная транспортировка природного газа", a: 82, mc0: 14, ph: 42 },
+  { title: "8. Пассажирские пригородные железнодорожные перевозки", a: 78, mc0: 14, ph: 38 },
+  { title: "9. Сахар-песок (регулирование предельной отпускной цены)", a: 86, mc0: 18, ph: 44 },
+  { title: "10. Услуги аэропортового обслуживания и топливозаправки", a: 100, mc0: 22, ph: 54 },
+  { title: "11. Розничные цены на дизельное топливо в посевную", a: 92, mc0: 20, ph: 48 },
+  { title: "12. Подсолнечное масло (социальная продовольственная корзина)", a: 80, mc0: 16, ph: 40 },
+  { title: "13. Тарифы на вывоз и утилизацию твёрдых бытовых отходов", a: 74, mc0: 12, ph: 36 },
+  { title: "14. Детское питание и базовые молочные смеси", a: 88, mc0: 18, ph: 46 },
+  { title: "15. Электрическая энергия для бытовых потребителей", a: 94, mc0: 18, ph: 48 },
+  { title: "16. Базовые почтовые и курьерские услуги в отдалённых районах", a: 76, mc0: 14, ph: 38 },
+  { title: "17. Парковочные пространства в деловом центре мегаполиса", a: 84, mc0: 14, ph: 42 },
+  { title: "18. Муниципальный общественный транспорт (автобусные маршруты)", a: 72, mc0: 12, ph: 34 },
+  { title: "19. Услуги платных скоростных автомагистралей (трасс)", a: 98, mc0: 20, ph: 52 }
+];
+
+let currentCase3 = CASES_T3[0];
+const pasteTracker3 = attachAntiCheatTextarea('essay-3', 'word-badge-3');
+
+function loadVariant3(variantId) {
+    currentCase3 = CASES_T3[(variantId - 1) % CASES_T3.length];
+    document.getElementById('case-title').textContent = currentCase3.title;
+    document.getElementById('case-desc').textContent =
+        `На данном социально значимом рынке действует монополист. Выставьте параметры спроса a и издержек MC0, оцените исходные потери DWL, а затем включите тумблер «Ввести потолок Ph» и установите предельный тариф Ph.`;
+    document.getElementById('case-params').innerHTML = `
+        <div>Параметр спроса: <span class="text-sky-400 font-bold">a = ${currentCase3.a}</span></div>
+        <div>Базовые издержки: <span class="text-emerald-400 font-bold">MC0 = ${currentCase3.mc0}</span></div>
+        <div>Потолок цен: <span class="text-amber-400 font-bold">Ph = ${currentCase3.ph}</span></div>
+        <div>Цель: <span class="text-blue-400 font-bold">Найти CS при Ph</span></div>
+    `;
+    document.getElementById('a-slider').value = 60;
+    document.getElementById('mc-slider').value = 10;
+    document.getElementById('reg-toggle').checked = false;
+    document.getElementById('ph-slider').value = 20;
+    updateSim3();
+}
+
+function updateSim3() {
+    const a = parseFloat(document.getElementById('a-slider').value);
+    const mc0 = parseFloat(document.getElementById('mc-slider').value);
+    const isReg = document.getElementById('reg-toggle').checked;
+    const Ph = isReg ? parseFloat(document.getElementById('ph-slider').value) : 0;
+    const b = 0.5, c = 0.3;
+
+    const yMax = Math.ceil(Math.max(a, Ph, 80) / 20) * 20;
+    const xMax = Math.max(120, Math.ceil((a / b) / 20) * 20);
+    const mapX = v => 42 + (v / xMax) * 275;
+    const mapY = v => 183 - (v / yMax) * 165;
+
+    let yHTML = '', xHTML = '';
+    for (let i = 0; i <= 5; i++) {
+        yHTML += `<text x="36" y="${183 - i * 33 + 2}">${((yMax / 5) * i).toFixed(0)}</text>`;
+        xHTML += `<text x="${42 + i * 55}" y="193">${((xMax / 5) * i).toFixed(0)}</text>`;
+    }
+    document.getElementById('y-axis-labels').innerHTML = yHTML;
+    document.getElementById('x-axis-labels').innerHTML = xHTML;
+
+    document.getElementById('a-val').textContent = a;
+    document.getElementById('mc-val').textContent = mc0;
+
+    const Qm = Math.max(0, (a - mc0) / (2 * b + c));
+    const Pm = a - b * Qm;
+    const Qc = Math.max(0, (a - mc0) / (b + c));
+    const Pc = a - b * Qc;
+
+    document.getElementById('line-D').setAttribute('x1', mapX(0));
+    document.getElementById('line-D').setAttribute('y1', mapY(a));
+    document.getElementById('line-D').setAttribute('x2', mapX(a / b));
+    document.getElementById('line-D').setAttribute('y2', mapY(0));
+
+    document.getElementById('line-MR').setAttribute('x1', mapX(0));
+    document.getElementById('line-MR').setAttribute('y1', mapY(a));
+    document.getElementById('line-MR').setAttribute('x2', mapX(a / (2 * b)));
+    document.getElementById('line-MR').setAttribute('y2', mapY(0));
+
+    document.getElementById('line-MC').setAttribute('x1', mapX(0));
+    document.getElementById('line-MC').setAttribute('y1', mapY(mc0));
+    document.getElementById('line-MC').setAttribute('x2', mapX(xMax));
+    document.getElementById('line-MC').setAttribute('y2', mapY(mc0 + c * xMax));
+
+    let effQ = Qm, effP = Pm;
+    const phContainer = document.getElementById('ph-container');
+    const linePh = document.getElementById('line-Ph');
+
+    if (isReg) {
+        phContainer.classList.remove('hidden');
+        linePh.style.display = 'block';
+        document.getElementById('ph-val').textContent = Ph;
+        linePh.setAttribute('y1', mapY(Ph));
+        linePh.setAttribute('y2', mapY(Ph));
+        effP = Ph;
+        effQ = Ph >= Pc ? Math.max(0, (a - Ph) / b) : Math.max(0, (Ph - mc0) / c);
+        document.getElementById('regime-badge').textContent = Ph < Pc ? 'Режим: Дефицит (Ph < MC)' : 'Режим: Потолок цен Ph активен';
+    } else {
+        phContainer.classList.add('hidden');
+        linePh.style.display = 'none';
+        document.getElementById('regime-badge').textContent = 'Режим: Нерегулируемая монополия';
+    }
+
+    const effMC = mc0 + c * effQ;
+    // Welfare calculations
+    const demandPriceAtEffQ = a - b * effQ;
+    const csVal = 0.5 * Math.max(0, a - demandPriceAtEffQ) * effQ + Math.max(0, demandPriceAtEffQ - effP) * effQ;
+    const psVal = Math.max(0, effP - effMC) * effQ + 0.5 * Math.max(0, effMC - mc0) * effQ;
+    const dwlVal = effQ < Qc ? 0.5 * Math.max(0, demandPriceAtEffQ - effMC) * (Qc - effQ) : 0;
+
+    document.getElementById('kpi-p').textContent = effP.toFixed(1);
+    document.getElementById('kpi-q').textContent = effQ.toFixed(1);
+    document.getElementById('kpi-cs').textContent = csVal.toFixed(0);
+    document.getElementById('kpi-ps').textContent = psVal.toFixed(0);
+    document.getElementById('kpi-dwl').textContent = dwlVal.toFixed(0);
+
+    const pxQ = mapX(effQ), pyP = mapY(effP), pyMC = mapY(effMC);
+    document.getElementById('proj-P').setAttribute('y1', pyP);
+    document.getElementById('proj-P').setAttribute('y2', pyP);
+    document.getElementById('proj-P').setAttribute('x2', pxQ);
+    document.getElementById('proj-Q').setAttribute('x1', pxQ);
+    document.getElementById('proj-Q').setAttribute('x2', pxQ);
+    document.getElementById('proj-Q').setAttribute('y1', pyP);
+
+    document.getElementById('lbl-axis-P').setAttribute('y', pyP + 2);
+    document.getElementById('lbl-axis-P').textContent = effP.toFixed(1);
+    document.getElementById('lbl-axis-Q').setAttribute('x', pxQ);
+    document.getElementById('lbl-axis-Q').textContent = effQ.toFixed(1);
+
+    document.getElementById('pt-active').setAttribute('cx', pxQ);
+    document.getElementById('pt-active').setAttribute('cy', pyP);
+    document.getElementById('pt-C').setAttribute('cx', mapX(Qc));
+    document.getElementById('pt-C').setAttribute('cy', mapY(Pc));
+
+    if (document.getElementById('welfare-toggle').checked) {
+        document.getElementById('cs-area').setAttribute('points', `${mapX(0)},${mapY(a)} ${pxQ},${mapY(demandPriceAtEffQ)} ${pxQ},${pyP} ${mapX(0)},${pyP}`);
+        document.getElementById('ps-area').setAttribute('points', `${mapX(0)},${pyP} ${pxQ},${pyP} ${pxQ},${pyMC} ${mapX(0)},${mapY(mc0)}`);
+        if (effQ < Qc) {
+            document.getElementById('dwl-triangle').setAttribute('points', `${pxQ},${mapY(demandPriceAtEffQ)} ${pxQ},${pyMC} ${mapX(Qc)},${mapY(Pc)}`);
+            document.getElementById('dwl-triangle').style.display = 'block';
+        } else {
+            document.getElementById('dwl-triangle').style.display = 'none';
+        }
+        document.getElementById('cs-area').style.display = 'block';
+        document.getElementById('ps-area').style.display = 'block';
+    } else {
+        document.getElementById('cs-area').style.display = 'none';
+        document.getElementById('ps-area').style.display = 'none';
+        document.getElementById('dwl-triangle').style.display = 'none';
+    }
+}
+
+['a-slider', 'mc-slider', 'ph-slider'].forEach(id => document.getElementById(id).addEventListener('input', updateSim3));
+['reg-toggle', 'welfare-toggle'].forEach(id => document.getElementById(id).addEventListener('change', updateSim3));
+
+const refreshProg3 = initStudentSelector(loadVariant3);
+
+document.getElementById('btn-submit-3').addEventListener('click', () => {
+    const a = parseFloat(document.getElementById('a-slider').value);
+    const mc0 = parseFloat(document.getElementById('mc-slider').value);
+    const isReg = document.getElementById('reg-toggle').checked;
+    const Ph = parseFloat(document.getElementById('ph-slider').value);
+
+    const regQ = (currentCase3.a - currentCase3.ph) / 0.5;
+    const trueCS = 0.5 * (currentCase3.a - currentCase3.ph) * regQ;
+
+    let simScore = 0;
+    if (a === currentCase3.a) simScore += 2.5;
+    if (mc0 === currentCase3.mc0) simScore += 2.5;
+    if (isReg) simScore += 2;
+    if (isReg && Ph === currentCase3.ph) simScore += 3;
+
+    const userCS = parseFloat(document.getElementById('input-cs').value);
+    let calcScore = 0;
+    if (!isNaN(userCS) && Math.abs(userCS - trueCS) <= Math.max(5, trueCS * 0.03)) {
+        calcScore = 5;
+    } else if (!isNaN(userCS) && Math.abs(userCS - trueCS) <= trueCS * 0.1) {
+        calcScore = 2.5;
+    }
+
+    const essayText = document.getElementById('essay-3').value;
+    const essayEval = evaluateEssayMC2(
+        essayText,
+        [currentCase3.ph, regQ, trueCS],
+        [['потолок', 'тариф', 'ph', 'регулир'], ['излишек', 'потребител', 'cs'], ['потер', 'dwl', 'выпуск'], ['дефицит', 'mc', 'убыт']],
+        pasteTracker3.pasteCount
+    );
+
+    const totalTask3 = Math.round((simScore + calcScore + essayEval.score) * 10) / 10;
+    const breakdown = `Симулятор:${simScore}/10 | CS:${calcScore}/5 (эталон ${trueCS.toFixed(0)}) | Эссе:${essayEval.score}/10`;
+
+    submitTaskResultMC2('task3', {
+        score: totalTask3,
+        breakdown,
+        words: essayEval.words,
+        aiRisk: essayEval.aiRisk,
+        essay: essayText
+    }, document.getElementById('status-3')).then(refreshProg3);
+});
+</script>
+</body>
+</html>
