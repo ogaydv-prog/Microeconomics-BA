@@ -246,7 +246,84 @@ function initStudentSelector(onVariantChange) {
     saveMC2State(st);
     onVariantChange(found.id);
   });
+const MC2_ACCESS_CODE = "MICMC2BA";
+const MC2_AUTH_KEY = "almau_micro_mc2_unlocked_v1";
 
+function enforceMC2Gate() {
+  if (localStorage.getItem(MC2_AUTH_KEY) === "1") return;
+
+  // Скрываем основной контент до ввода пароля
+  const prevDisplay = document.body.style.display;
+  document.body.style.overflow = "hidden";
+
+  const gate = document.createElement("div");
+  gate.id = "mc2-access-gate";
+  gate.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "z-index:2147483647",
+    "background:#090d16",
+    "display:flex",
+    "align-items:center",
+    "justify-content:center",
+    "padding:20px",
+    "font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif",
+    "color:#f8fafc"
+  ].join(";");
+
+  gate.innerHTML = `
+    <div style="width:100%;max-width:380px;background:#111827;border:1px solid #334155;border-radius:16px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.65);text-align:center;">
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;margin-bottom:8px;">Принципы экономики • РК-2</div>
+      <h2 style="margin:0 0 8px;font-size:21px;font-weight:700;">Доступ к Рубежному контролю 2</h2>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.45;color:#94a3b8;">Введите пароль доступа к модулю MC2, чтобы открыть задания.</p>
+      <input
+        id="mc2-gate-input"
+        type="password"
+        autocomplete="off"
+        placeholder="Введите пароль"
+        style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #475569;background:#090d16;color:#f8fafc;font-size:16px;text-align:center;outline:none;margin-bottom:10px;"
+      />
+      <div id="mc2-gate-error" style="min-height:20px;font-size:13px;color:#f87171;margin-bottom:12px;"></div>
+      <button
+        id="mc2-gate-submit"
+        type="button"
+        style="width:100%;padding:12px;border:none;border-radius:10px;background:#38bdf8;color:#090d16;font-size:15px;font-weight:700;cursor:pointer;"
+      >Открыть РК-2</button>
+    </div>
+  `;
+
+  document.documentElement.appendChild(gate);
+
+  const input = document.getElementById("mc2-gate-input");
+  const btn = document.getElementById("mc2-gate-submit");
+  const err = document.getElementById("mc2-gate-error");
+
+  function unlock() {
+    const val = (input.value || "").trim().toUpperCase();
+    if (val === MC2_ACCESS_CODE) {
+      localStorage.setItem(MC2_AUTH_KEY, "1");
+      document.body.style.overflow = prevDisplay || "";
+      gate.remove();
+    } else {
+      err.textContent = "Неверный пароль. Проверьте код доступа для РК-2.";
+      input.value = "";
+      input.focus();
+    }
+  }
+
+  btn.addEventListener("click", unlock);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") unlock();
+  });
+
+  setTimeout(() => input && input.focus(), 50);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", enforceMC2Gate);
+} else {
+  enforceMC2Gate();
+}
   onVariantChange(state.studentId);
   return refreshProgress;
 }
