@@ -22,27 +22,34 @@
     <div class="max-w-7xl mx-auto mb-3 bg-[#14171f] border border-slate-700/80 rounded-xl p-3 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-800">
             <div class="flex items-center gap-2.5">
+                <img src="https://ogaydv-prog.github.io/Microeconomics-BA/almau.jpg"
+                     onerror="this.onerror=null; this.src='../almau.jpg';"
+                     alt="AlmaU"
+                     class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-slate-600">
                 <span class="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">РК-2 • МИКРОЭКОНОМИКА</span>
                 <label for="student-select" class="text-xs font-semibold text-slate-300">Студент (вариант):</label>
                 <select id="student-select" class="bg-[#0d0f14] text-amber-300 font-semibold text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 focus:outline-none focus:border-amber-400"></select>
             </div>
-            <div class="flex items-center gap-3 text-xs">
-                <span class="text-slate-400">Регламент: <b class="text-slate-200">70 мин</b> (4 × 25 = 100 б.)</span>
+            <div class="flex items-center gap-2.5 text-xs">
+                <button id="btn-open-calc" type="button" class="px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-semibold transition cursor-pointer">
+                    🧮 Калькулятор
+                </button>
+                <span class="px-2.5 py-1 rounded-md bg-[#0d0f14] border border-slate-700 text-slate-300 font-mono">
+                    Осталось: <b id="exam-timer" class="text-emerald-400">70:00</b>
+                </span>
                 <span id="global-progress-badge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">Сдано: 0/4</span>
             </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5">
             <div class="flex flex-wrap gap-1.5">
-                <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20">Задание 1: Монополия (MR=MC)</a>
-<a href="task2_duopoly.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 2: Дуополия Курно</a>
-<a href="task3_regulation.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 3: Антимонопольное регулирование</a>
-<a href="task4_mpl.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 4: Предельный продукт труда (MPL)</a>
-
+                <a href="index_mc2.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20">Задание 1: Монополия (MR=MC)</a>
+                <a href="task2_duopoly.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 2: Дуополия Курно</a>
+                <a href="task3_regulation.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 3: Антимонопольное регулирование</a>
+                <a href="task4_mpl.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 4: Предельный продукт труда (MPL)</a>
             </div>
-            <div class="text-[11px] text-slate-400 font-mono">Стартовое положение ползунков: минимальное (настройте по условию)</div>
+            <div class="text-[11px] text-amber-400/90 font-mono">⚠ Выход со вкладки фиксируется системой контроля</div>
         </div>
     </div>
-    
 
 <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Left Column: Case + Sliders -->
@@ -101,7 +108,7 @@
         </div>
 
         <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-400">
-            <b class="text-slate-200">Подсказка:</b> Спрос задан линейно как <span class="mono text-sky-300">P = a − Q</span>, поэтому предельная выручка <span class="mono text-red-300">MR = a − 2Q</span>. Максимум прибыли достигается при <span class="mono text-emerald-300">MR = MC</span>.
+            <b class="text-slate-200">Условие модели:</b> Функция обратного спроса имеет вид <span class="mono text-sky-300">P = a − Q</span>, постоянные издержки <span class="mono text-amber-300">FC</span>, предельные издержки <span class="mono text-emerald-300">MC = const</span>.
         </div>
     </section>
 
@@ -110,7 +117,7 @@
         <div>
             <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-2">
                 <h2 class="text-xs font-extrabold text-sky-400 uppercase tracking-wider">График монопольного равновесия (P, MR, MC, ATC)</h2>
-                <span class="mono text-[11px] text-slate-400">P = a − Q | MR = a − 2Q</span>
+                <span class="mono text-[11px] text-slate-400">Модель линейного спроса</span>
             </div>
 
             <div class="bg-[#0e1015] border border-slate-800 rounded-lg p-2">
@@ -145,24 +152,24 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                        Шаг 2 (5 б.): Рассчитайте общественные потери <span class="text-red-400 font-mono">DWL</span> в оптимальной точке монополии:
+                        Шаг 2 (5 б.): Рассчитайте чистые общественные потери (<span class="text-red-400 font-mono">DWL</span>) при монопольном выпуске:
                     </label>
-                    <input type="number" step="0.1" id="input-dwl" placeholder="Например: 312.5" class="w-full bg-[#161a23] border border-slate-700 rounded-lg px-3 py-1.5 mono text-sm text-white focus:outline-none focus:border-sky-400">
-                    <div class="text-[10px] text-slate-500 mt-0.5">Формула: DWL = 0.5 × (Pm − MC) × (Qc − Qm), где Qc = a − MC</div>
+                    <input type="number" step="0.1" id="input-dwl" placeholder="Введите числовое значение" class="w-full bg-[#161a23] border border-slate-700 rounded-lg px-3 py-1.5 mono text-sm text-white focus:outline-none focus:border-sky-400">
+                    <div class="text-[10px] text-slate-500 mt-0.5">Сравните монопольное равновесие с конкурентным оптимумом (P = MC).</div>
                 </div>
 
                 <div>
                     <div class="flex justify-between items-center mb-1">
-                        <label class="text-[11px] text-slate-300 font-semibold">Шаг 3 (10 б.): Вывод (30–50 слов):</label>
+                        <label class="text-[11px] text-slate-300 font-semibold">Шаг 3 (10 б.): Экономический вывод (30–50 слов):</label>
                         <span id="word-badge-1" class="text-[10px] font-mono px-2 py-0.5 rounded border border-slate-700">0 слов</span>
                     </div>
-                    <textarea id="essay-1" rows="3" placeholder="Объясните, почему оптимум при MR=MC, какую цену назначает монополист и почему возникает DWL (укажите ваши цифры)..." class="w-full bg-[#161a23] border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-sky-400"></textarea>
+                    <textarea id="essay-1" rows="3" placeholder="Обоснуйте выбор выпуска, монопольную цену и причину потерь благосостояния с опорой на расчёты вашего варианта..." class="w-full bg-[#161a23] border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-sky-400"></textarea>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button id="btn-submit-1" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-500/20">
-                    Проверить и отправить Задание 1
+                    Отправить ответ (Задание 1)
                 </button>
                 <div id="status-1" class="text-[11px] text-slate-300"></div>
             </div>
@@ -200,14 +207,13 @@ function loadVariant1(variantId) {
     currentCase1 = CASES_T1[(variantId - 1) % CASES_T1.length];
     document.getElementById('case-title').textContent = currentCase1.title;
     document.getElementById('case-desc').textContent =
-        `Фирма является единственным продавцом на данном рынке. Установите с помощью регуляторов параметры спроса и издержек вашего варианта, а затем подберите оптимальный выпуск монополиста Qm.`;
+        `Фирма является единственным продавцом на данном рынке. Установите с помощью регуляторов параметры спроса и издержек вашего варианта, а затем определите оптимальный выпуск монополиста.`;
     document.getElementById('case-params').innerHTML = `
         <div>Спрос: <span class="text-sky-400 font-bold">a = ${currentCase1.a}</span> (P = ${currentCase1.a} − Q)</div>
         <div>Постоянные изд.: <span class="text-amber-400 font-bold">FC = ${currentCase1.fc}</span></div>
         <div>Предельные изд.: <span class="text-emerald-400 font-bold">MC = ${currentCase1.mc}</span></div>
-        <div>Цель: <span class="text-red-400 font-bold">Найти Qm (MR = MC)</span></div>
+        <div>Задача: <span class="text-red-400 font-bold">Максимизация прибыли π</span></div>
     `;
-    // Reset sliders to minimum
     document.getElementById('sl-a').value = 60;
     document.getElementById('sl-fc').value = 100;
     document.getElementById('sl-mc').value = 10;
@@ -237,7 +243,6 @@ function updateSim1() {
     document.getElementById('kpi-pi').textContent = profit.toFixed(0);
     document.getElementById('kpi-pi').style.color = profit >= 0 ? '#34d399' : '#f87171';
 
-    // Draw SVG
     const svg = document.getElementById('svg-monopoly');
     const maxQ = 150;
     const maxP = 160;
@@ -256,19 +261,15 @@ function updateSim1() {
                  <text x="44" y="${gy(v)+4}" fill="#64748b" font-size="9.5" text-anchor="end">${v}</text>`;
     });
 
-    // Demand D: P = a - Q
     html += `<line x1="${gx(0)}" y1="${gy(a)}" x2="${gx(a)}" y2="${gy(0)}" stroke="#38bdf8" stroke-width="2.5"/>
              <text x="${gx(a)+4}" y="${gy(0)-4}" fill="#38bdf8" font-size="11" font-weight="bold">D</text>`;
 
-    // MR: MR = a - 2Q
     html += `<line x1="${gx(0)}" y1="${gy(a)}" x2="${gx(a/2)}" y2="${gy(0)}" stroke="#f87171" stroke-width="2" stroke-dasharray="4,3"/>
              <text x="${gx(a/2)+4}" y="${gy(0)-4}" fill="#f87171" font-size="11" font-weight="bold">MR</text>`;
 
-    // MC horizontal line
     html += `<line x1="50" y1="${gy(mc)}" x2="515" y2="${gy(mc)}" stroke="#34d399" stroke-width="2.5"/>
              <text x="510" y="${gy(mc)-5}" fill="#34d399" font-size="11" font-weight="bold" text-anchor="end">MC=${mc}</text>`;
 
-    // ATC curve
     let atcPts = [];
     for (let qi = 4; qi <= Math.min(140, a); qi += 3) {
         const cVal = fc / qi + mc;
@@ -280,18 +281,15 @@ function updateSim1() {
 
     if (q > 0 && q <= a) {
         const qc = Math.max(0, a - mc);
-        // Profit rectangle
         const rectTop = Math.max(p, atc);
         const rectBot = Math.min(p, atc);
         const fillCol = p >= atc ? 'rgba(52, 211, 153, 0.25)' : 'rgba(248, 113, 113, 0.25)';
         html += `<rect x="${gx(0)}" y="${gy(rectTop)}" width="${gx(q)-gx(0)}" height="${Math.abs(gy(rectBot)-gy(rectTop))}" fill="${fillCol}"/>`;
 
-        // DWL triangle if q < qc and p > mc
         if (q < qc && p > mc) {
             html += `<polygon points="${gx(q)},${gy(p)} ${gx(q)},${gy(mc)} ${gx(qc)},${gy(mc)}" fill="rgba(239, 68, 68, 0.45)"/>`;
         }
 
-        // Guides
         html += `<line x1="${gx(q)}" y1="${gy(p)}" x2="${gx(q)}" y2="215" stroke="#fbbf24" stroke-dasharray="3,3"/>
                  <line x1="50" y1="${gy(p)}" x2="${gx(q)}" y2="${gy(p)}" stroke="#38bdf8" stroke-dasharray="3,3"/>
                  <circle cx="${gx(q)}" cy="${gy(p)}" r="5" fill="#38bdf8"/>
@@ -316,14 +314,12 @@ document.getElementById('btn-submit-1').addEventListener('click', () => {
     const qc = currentCase1.a - currentCase1.mc;
     const trueDWL = 0.5 * (optP - currentCase1.mc) * (qc - optQ);
 
-    // 1. Slider check (10 pts)
     let simScore = 0;
     if (a === currentCase1.a) simScore += 2.5;
     if (fc === currentCase1.fc) simScore += 2.5;
     if (mc === currentCase1.mc) simScore += 2.5;
     if (Math.abs(q - optQ) <= 1) simScore += 2.5;
 
-    // 2. DWL calculation check (5 pts)
     const userDWL = parseFloat(document.getElementById('input-dwl').value);
     let calcScore = 0;
     if (!isNaN(userDWL) && Math.abs(userDWL - trueDWL) <= Math.max(2, trueDWL * 0.03)) {
@@ -332,7 +328,6 @@ document.getElementById('btn-submit-1').addEventListener('click', () => {
         calcScore = 2.5;
     }
 
-    // 3. Essay check (10 pts)
     const essayText = document.getElementById('essay-1').value;
     const essayEval = evaluateEssayMC2(
         essayText,
