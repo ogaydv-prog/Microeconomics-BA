@@ -6,7 +6,7 @@
  * - Синхронизация прогресса между 4 заданиями в localStorage и отправка в Google Apps Script
  */
 
-const WEBHOOK_URL_MC2 = "ВСТАВЬТЕ_СЮДА_URL_ВЕБХУКА_APPS_SCRIPT";
+const WEBHOOK_URL_MC2 = "https://script.google.com/macros/s/AKfycbxSt6wp-J5vQowpmvs7BIVsS_2oIW5G3GJzy4gOjDbxKOBemB4HWF7FU7KXA8PHoNIK/exec";
 
 const STUDENTS_MC2 = [
   { id: 1, name: "Айболқызы Алиназ" },
