@@ -1,16 +1,20 @@
 /**
  * Единый движок РК-2 (Микроэкономика):
- * - Пароль доступа MICMC2BA
+ * - Пароль доступа MICMC2BA при каждом новом открытии сессии
+ * - Обязательный выбор студента из списка (без автовыбора 1-го варианта)
  * - Таймер обратного отсчёта 70 минут (единый на все 4 задания)
- * - Античитинг: запрет вставки + контроль ухода со вкладки (1-е предупреждение, 2-е — штраф/флаг)
- * - Встроенный калькулятор (чтобы не покидать вкладку)
+ * - 3-ступенчатый античитинг ухода со вкладки:
+ *   1-й раз -> предупреждение
+ *   2-й раз -> очистка ответов и прогресса
+ *   3-й раз -> полная блокировка экзамена
+ * - Перетаскиваемый встроенный калькулятор (доступен на всех 4 заданиях)
  * - Скрытие баллов от студента при отправке
  */
 
 const WEBHOOK_URL_MC2 = "https://script.google.com/macros/s/AKfycbxSt6wp-J5vQowpmvs7BIVsS_2oIW5G3GJzy4gOjDbxKOBemB4HWF7FU7KXA8PHoNIK/exec";
 const MC2_ACCESS_CODE = "MICMC2BA";
-const MC2_AUTH_KEY = "almau_micro_mc2_unlocked_v1";
-const MC2_STORAGE_KEY = "almau_micro_mc2_state_v2";
+const MC2_SESSION_AUTH_KEY = "almau_micro_mc2_session_auth_v4";
+const MC2_STORAGE_KEY = "almau_micro_mc2_state_v4";
 const MC2_EXAM_DURATION_MS = 70 * 60 * 1000; // 70 минут
 
 const STUDENTS_MC2 = [
@@ -41,11 +45,12 @@ function getMC2State() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return {
-    studentId: 1,
-    studentName: STUDENTS_MC2[0].name,
+    studentId: 0,
+    studentName: "",
     lockedStudent: false,
     startTime: null,
     tabLeaves: 0,
+    blocked: false,
     tasks: {}
   };
 }
@@ -178,7 +183,16 @@ function attachAntiCheatTextarea(textareaId, badgeId) {
 async function submitTaskResultMC2(taskKey, taskResultObj, statusEl) {
   const state = getMC2State();
 
-  // Проверка не истекло ли время (с допуском +15 сек на задержку сети)
+  if (state.blocked || (state.tabLeaves || 0) >= 3) {
+    statusEl.innerHTML = `<span class="text-red-400 font-bold">⛔ Доступ заблокирован за нарушение регламента (3 выхода со вкладки).</span>`;
+    return;
+  }
+
+  if (!state.studentId || state.studentId === 0) {
+    statusEl.innerHTML = `<span class="text-red-400 font-bold">⚠ Сначала выберите свою фамилию в верхнем списке!</span>`;
+    return;
+  }
+
   if (state.startTime && (Date.now() - state.startTime > MC2_EXAM_DURATION_MS + 15000)) {
     statusEl.innerHTML = `<span class="text-red-400 font-bold">⛔ Время 70 минут истекло. Приём ответов закрыт.</span>`;
     return;
@@ -226,12 +240,15 @@ function initStudentSelector(onVariantChange) {
   const sel = document.getElementById('student-select');
   const state = getMC2State();
   if (sel) {
-    sel.innerHTML = STUDENTS_MC2.map(s =>
+    const placeholder = `<option value="0" ${state.studentId === 0 ? 'selected' : ''} disabled>— Выберите свою фамилию —</option>`;
+    const options = STUDENTS_MC2.map(s =>
       `<option value="${s.id}" ${s.id === state.studentId ? 'selected' : ''}>Вариант №${s.id} — ${s.name}</option>`
     ).join('');
-    if (state.lockedStudent) {
+    sel.innerHTML = placeholder + options;
+
+    if (state.lockedStudent && state.studentId > 0) {
       sel.disabled = true;
-      sel.title = "Вариант зафиксирован после начала выполнения";
+      sel.title = "Вариант зафиксирован";
     }
   }
 
@@ -239,7 +256,6 @@ function initStudentSelector(onVariantChange) {
     const st = getMC2State();
     const done = Object.keys(st.tasks || {}).length;
     const badge = document.getElementById('global-progress-badge');
-    // Показываем только количество сданных заданий, БЕЗ баллов!
     if (badge) badge.textContent = `Сдано: ${done}/4`;
   }
   refreshProgress();
@@ -249,23 +265,102 @@ function initStudentSelector(onVariantChange) {
       const st = getMC2State();
       if (st.lockedStudent) return;
       const id = Number(sel.value);
-      const found = STUDENTS_MC2.find(s => s.id === id) || STUDENTS_MC2[0];
+      const found = STUDENTS_MC2.find(s => s.id === id);
+      if (!found) return;
       st.studentId = found.id;
       st.studentName = found.name;
+      st.lockedStudent = true;
       saveMC2State(st);
+      sel.disabled = true;
       if (typeof onVariantChange === 'function') onVariantChange(found.id);
     });
   }
 
-  if (typeof onVariantChange === 'function') onVariantChange(state.studentId);
+  if (state.studentId > 0 && typeof onVariantChange === 'function') {
+    onVariantChange(state.studentId);
+  }
   return refreshProgress;
 }
 
 /**
- * Живой таймер 70:00 + Античитинг ухода со вкладки + Встроенный калькулятор
+ * Очистка введённых ответов и прогресса на 2-м предупреждении
+ */
+function wipeStudentAnswersOnViolation() {
+  const st = getMC2State();
+  st.tasks = {};
+  saveMC2State(st);
+
+  // Очищаем все текстовые поля и числовые ответы на текущей странице
+  document.querySelectorAll('textarea').forEach(ta => {
+    ta.value = '';
+    ta.dispatchEvent(new Event('input'));
+  });
+  document.querySelectorAll('input[type="number"], input[type="text"]').forEach(inp => {
+    if (inp.id !== 'mc2-calc-disp' && inp.id !== 'mc2-gate-input') {
+      inp.value = '';
+    }
+  });
+  // Сбрасываем ползунки на минимум
+  document.querySelectorAll('input[type="range"]').forEach(sl => {
+    sl.value = sl.min || 0;
+    sl.dispatchEvent(new Event('input'));
+  });
+  // Очищаем статусы отправки
+  document.querySelectorAll('[id^="status-"]').forEach(el => {
+    el.innerHTML = `<span class="text-red-400 font-semibold">⚠ Предыдущие ответы сброшены из-за повторного выхода со вкладки.</span>`;
+  });
+
+  const badge = document.getElementById('global-progress-badge');
+  if (badge) badge.textContent = 'Сдано: 0/4';
+}
+
+/**
+ * Постоянная блокировка экзамена на 3-м выходе со вкладки
+ */
+function lockExamPermanently() {
+  const st = getMC2State();
+  st.blocked = true;
+  st.tasks = {};
+  saveMC2State(st);
+
+  document.querySelectorAll('button[id^="btn-submit"]').forEach(btn => {
+    btn.disabled = true;
+  });
+
+  let lockOverlay = document.getElementById('mc2-permanent-lock');
+  if (!lockOverlay) {
+    lockOverlay = document.createElement('div');
+    lockOverlay.id = 'mc2-permanent-lock';
+    lockOverlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090d16;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;color:#f8fafc;";
+    document.documentElement.appendChild(lockOverlay);
+  }
+
+  lockOverlay.innerHTML = `
+    <div style="max-width:460px;width:100%;background:#14171f;border:2px solid #ef4444;border-radius:18px;padding:30px 26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.85);">
+      <div style="font-size:44px;margin-bottom:10px;">⛔</div>
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#f87171;font-weight:700;margin-bottom:6px;">Микроэкономика • РК-2</div>
+      <h2 style="margin:0 0 12px;font-size:22px;font-weight:800;color:#f87171;">ЭКЗАМЕН ЗАБЛОКИРОВАН</h2>
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#cbd5e1;">
+        Зафиксирован <b>3-й выход</b> со страницы экзамена. В соответствии с регламентом РК-2 ваши данные очищены, а дальнейшее выполнение заданий заблокировано.
+      </p>
+      <div style="background:#0e1015;border:1px solid #334155;border-radius:10px;padding:10px;font-size:13px;color:#94a3b8;">
+        Студент: <b style="color:#f8fafc;">${st.studentName || 'Не выбран'}</b> • Нарушений: <b style="color:#f87171;">${st.tabLeaves}</b>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Живой таймер 70:00 + 3-ступенчатый античитинг + Перетаскиваемый калькулятор
  */
 function initExamProctoringAndTools() {
-  // 1. Таймер обратного отсчёта (ищет элемент #exam-timer)
+  const initialSt = getMC2State();
+  if (initialSt.blocked || (initialSt.tabLeaves || 0) >= 3) {
+    lockExamPermanently();
+    return;
+  }
+
+  // 1. Таймер обратного отсчёта
   function startTimerLoop() {
     const timerEl = document.getElementById('exam-timer');
     if (!timerEl) return;
@@ -305,55 +400,74 @@ function initExamProctoringAndTools() {
     setInterval(tick, 1000);
   }
 
-  // 2. Античитинг: фиксация выхода со вкладки (1-е предупреждение, 2-е — критическое нарушение)
+  // 2. Античитинг ухода со вкладки (1-й: предупреждение, 2-й: очистка данных, 3-й: блокировка)
   let lastLeaveTs = 0;
   function handleTabLeave() {
-    if (localStorage.getItem(MC2_AUTH_KEY) !== "1") return;
+    if (sessionStorage.getItem(MC2_SESSION_AUTH_KEY) !== "1") return;
     const now = Date.now();
-    if (now - lastLeaveTs < 1500) return; // анти-дребезг
+    if (now - lastLeaveTs < 1500) return;
     lastLeaveTs = now;
 
     const st = getMC2State();
+    if (st.blocked) return;
+
     st.tabLeaves = (st.tabLeaves || 0) + 1;
     saveMC2State(st);
 
-    showProctorWarning(st.tabLeaves);
+    if (st.tabLeaves === 1) {
+      showProctorWarning(1);
+    } else if (st.tabLeaves === 2) {
+      wipeStudentAnswersOnViolation();
+      showProctorWarning(2);
+    } else {
+      lockExamPermanently();
+    }
   }
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) handleTabLeave();
   });
 
-  function showProctorWarning(count) {
+  function showProctorWarning(step) {
     let modal = document.getElementById('mc2-proctor-modal');
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'mc2-proctor-modal';
-      modal.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:rgba(9,13,22,0.92);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;";
+      modal.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:rgba(9,13,22,0.93);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;";
       document.body.appendChild(modal);
     }
 
-    const isFirst = count === 1;
+    const isFirst = step === 1;
     modal.innerHTML = `
-      <div style="max-width:420px;width:100%;background:#14171f;border:2px solid ${isFirst ? '#f59e0b' : '#ef4444'};border-radius:16px;padding:24px;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
-        <div style="font-size:34px;margin-bottom:8px;">${isFirst ? '⚠️' : '🚨'}</div>
+      <div style="max-width:430px;width:100%;background:#14171f;border:2px solid ${isFirst ? '#f59e0b' : '#ef4444'};border-radius:16px;padding:24px;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+        <div style="font-size:36px;margin-bottom:8px;">${isFirst ? '⚠️' : '🚨'}</div>
         <h3 style="margin:0 0 10px;font-size:18px;font-weight:800;color:${isFirst ? '#fbbf24' : '#f87171'};">
-          ${isFirst ? 'ПРЕДУПРЕЖДЕНИЕ №1: Вы покинули окно экзамена!' : `НАРУШЕНИЕ РЕГЛАМЕНТА (Выход №${count})`}
+          ${isFirst
+            ? 'ПРЕДУПРЕЖДЕНИЕ №1: Вы покинули вкладку экзамена!'
+            : 'ПРЕДУПРЕЖДЕНИЕ №2: ВСЕ ВВЕДЁННЫЕ ДАННЫЕ ОЧИЩЕНЫ!'}
         </h3>
         <p style="margin:0 0 16px;font-size:13.5px;line-height:1.5;color:#cbd5e1;">
           ${isFirst
-            ? 'Во время РК-2 запрещено переключаться на другие вкладки и программы. Используйте встроенный калькулятор на странице. Повторный выход будет зафиксирован в ведомости преподавателя!'
-            : 'Повторный выход со вкладки зафиксирован в журнале античитинга и будет передан преподавателю вместе с вашей работой.'}
+            ? 'Во время РК-2 запрещено переключаться на другие вкладки и окна. Для расчётов используйте встроенный калькулятор (его можно свободно перетаскивать по экрану). <b>При повторном выходе все ваши ответы будут удалены!</b>'
+            : 'Вы повторно покинули страницу экзамена. Все введённые ранее расчёты, эссе и прогресс удалены. <b>При 3-м выходе доступ к экзамену будет полностью заблокирован!</b>'}
         </p>
         <button onclick="document.getElementById('mc2-proctor-modal').remove()" style="width:100%;padding:11px;border:none;border-radius:10px;background:${isFirst ? '#f59e0b' : '#ef4444'};color:#090d16;font-weight:800;font-size:14px;cursor:pointer;">
-          Вернуться к выполнению РК-2
+          Понятно, вернуться к заданиям
         </button>
       </div>
     `;
   }
 
-  // 3. Встроенный калькулятор (модальное окно поверх страницы)
-  const calcBtn = document.getElementById('btn-open-calc');
+  // 3. Подключение кнопки калькулятора (если кнопки нет в шапке на task2-4 — создаём плавающую кнопку)
+  let calcBtn = document.getElementById('btn-open-calc');
+  if (!calcBtn && document.body) {
+    calcBtn = document.createElement('button');
+    calcBtn.id = 'btn-open-calc';
+    calcBtn.type = 'button';
+    calcBtn.textContent = '🧮 Калькулятор';
+    calcBtn.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:99990;padding:9px 14px;border-radius:10px;border:1px solid rgba(56,189,248,0.5);background:#14171f;color:#38bdf8;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.6);";
+    document.body.appendChild(calcBtn);
+  }
   if (calcBtn) {
     calcBtn.addEventListener('click', toggleBuiltinCalculator);
   }
@@ -361,6 +475,9 @@ function initExamProctoringAndTools() {
   startTimerLoop();
 }
 
+/**
+ * Встроенный перетаскиваемый калькулятор (не вызывает срабатывание античитинга)
+ */
 function toggleBuiltinCalculator() {
   let box = document.getElementById('mc2-calc-box');
   if (box) {
@@ -369,20 +486,68 @@ function toggleBuiltinCalculator() {
   }
   box = document.createElement('div');
   box.id = 'mc2-calc-box';
-  box.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:99999;width:270px;background:#14171f;border:1px solid #38bdf8;border-radius:14px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.7);font-family:'JetBrains Mono',monospace;color:#f8fafc;";
+  box.style.cssText = "position:fixed;top:90px;right:24px;z-index:99999;width:270px;background:#14171f;border:1px solid #38bdf8;border-radius:14px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.75);font-family:'JetBrains Mono',monospace;color:#f8fafc;user-select:none;";
   box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:#38bdf8;font-weight:700;">
-      <span>🧮 КАЛЬКУЛЯТОР РК-2</span>
-      <button onclick="document.getElementById('mc2-calc-box').remove()" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>
+    <div id="mc2-calc-drag" title="Потяните, чтобы переместить" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #262b36;font-size:12px;color:#38bdf8;font-weight:700;cursor:move;">
+      <span>⠿ 🧮 КАЛЬКУЛЯТОР РК-2</span>
+      <button id="mc2-calc-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:0 4px;">✕</button>
     </div>
     <input id="mc2-calc-disp" type="text" readonly value="0" style="width:100%;box-sizing:border-box;background:#090d16;border:1px solid #334155;border-radius:8px;padding:8px 10px;text-align:right;font-size:18px;color:#34d399;margin-bottom:8px;" />
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;" id="mc2-calc-keys">
       ${['C','(',')','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','⌫','='].map(k =>
-        `<button data-k="${k}" style="padding:9px 0;border-radius:7px;border:1px solid #2a303d;background:${k==='='?'#38bdf8':k==='C'?'#7f1d1d':'#1e2430'};color:${k==='='?'#090d16':'#f8fafc'};font-weight:700;font-size:14px;cursor:pointer;">${k}</button>`
+        `<button type="button" data-k="${k}" style="padding:9px 0;border-radius:7px;border:1px solid #2a303d;background:${k==='='?'#38bdf8':k==='C'?'#7f1d1d':'#1e2430'};color:${k==='='?'#090d16':'#f8fafc'};font-weight:700;font-size:14px;cursor:pointer;">${k}</button>`
       ).join('')}
     </div>
   `;
   document.body.appendChild(box);
+
+  document.getElementById('mc2-calc-close').addEventListener('click', () => box.remove());
+
+  // Логика перетаскивания калькулятора мышью и касанием
+  const dragHandle = document.getElementById('mc2-calc-drag');
+  let isDragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  function startDrag(clientX, clientY) {
+    isDragging = true;
+    const rect = box.getBoundingClientRect();
+    box.style.right = 'auto';
+    box.style.bottom = 'auto';
+    box.style.left = rect.left + 'px';
+    box.style.top = rect.top + 'px';
+    offsetX = clientX - rect.left;
+    offsetY = clientY - rect.top;
+  }
+
+  function onDrag(clientX, clientY) {
+    if (!isDragging) return;
+    const maxX = window.innerWidth - box.offsetWidth - 8;
+    const maxY = window.innerHeight - box.offsetHeight - 8;
+    const nextX = Math.max(8, Math.min(maxX, clientX - offsetX));
+    const nextY = Math.max(8, Math.min(maxY, clientY - offsetY));
+    box.style.left = nextX + 'px';
+    box.style.top = nextY + 'px';
+  }
+
+  dragHandle.addEventListener('mousedown', (e) => {
+    if (e.target.id === 'mc2-calc-close') return;
+    startDrag(e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', (e) => onDrag(e.clientX, e.clientY));
+  document.addEventListener('mouseup', () => { isDragging = false; });
+
+  dragHandle.addEventListener('touchstart', (e) => {
+    if (e.target.id === 'mc2-calc-close') return;
+    const t = e.touches[0];
+    startDrag(t.clientX, t.clientY);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    const t = e.touches[0];
+    onDrag(t.clientX, t.clientY);
+  }, { passive: true });
+  document.addEventListener('touchend', () => { isDragging = false; });
 
   const disp = document.getElementById('mc2-calc-disp');
   let expr = "";
@@ -408,7 +573,7 @@ function toggleBuiltinCalculator() {
 }
 
 function enforceMC2Gate() {
-  if (localStorage.getItem(MC2_AUTH_KEY) === "1") {
+  if (sessionStorage.getItem(MC2_SESSION_AUTH_KEY) === "1") {
     initExamProctoringAndTools();
     return;
   }
@@ -421,7 +586,7 @@ function enforceMC2Gate() {
   gate.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090d16;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f8fafc;";
   gate.innerHTML = `
     <div style="width:100%;max-width:380px;background:#111827;border:1px solid #334155;border-radius:16px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.65);text-align:center;">
-      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;margin-bottom:8px;">Принципы экономики • РК-2</div>
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;margin-bottom:8px;">Микроэкономика • РК-2</div>
       <h2 style="margin:0 0 8px;font-size:21px;font-weight:700;">Доступ к Рубежному контролю 2</h2>
       <p style="margin:0 0 18px;font-size:14px;line-height:1.45;color:#94a3b8;">Введите пароль доступа к модулю MC2. После входа запустится таймер 70 минут и контроль вкладок.</p>
       <input id="mc2-gate-input" type="password" autocomplete="off" placeholder="Введите пароль" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #475569;background:#090d16;color:#f8fafc;font-size:16px;text-align:center;outline:none;margin-bottom:10px;" />
@@ -438,7 +603,7 @@ function enforceMC2Gate() {
   function unlock() {
     const val = (input.value || "").trim().toUpperCase();
     if (val === MC2_ACCESS_CODE) {
-      localStorage.setItem(MC2_AUTH_KEY, "1");
+      sessionStorage.setItem(MC2_SESSION_AUTH_KEY, "1");
       const st = getMC2State();
       if (!st.startTime) {
         st.startTime = Date.now();
