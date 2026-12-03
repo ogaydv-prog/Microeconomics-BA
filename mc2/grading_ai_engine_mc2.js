@@ -6,16 +6,18 @@
  * - 3-ступенчатый античитинг ухода со вкладки:
  *   1-й раз -> предупреждение
  *   2-й раз -> очистка ответов и прогресса
- *   3-й раз -> полная блокировка экзамена
+ *   3-й раз -> сброс ответов + выход на экран пароля (повторный вход по MICMC2BA)
+ *              + фиксация 3 нарушений в журнале и штраф -15 баллов
  * - Перетаскиваемый встроенный калькулятор (доступен на всех 4 заданиях)
  * - Скрытие баллов от студента при отправке
  */
 
 const WEBHOOK_URL_MC2 = "https://script.google.com/macros/s/AKfycbxSt6wp-J5vQowpmvs7BIVsS_2oIW5G3GJzy4gOjDbxKOBemB4HWF7FU7KXA8PHoNIK/exec";
 const MC2_ACCESS_CODE = "MICMC2BA";
-const MC2_SESSION_AUTH_KEY = "almau_micro_mc2_session_auth_v4";
-const MC2_STORAGE_KEY = "almau_micro_mc2_state_v4";
+const MC2_SESSION_AUTH_KEY = "almau_micro_mc2_session_auth_v5";
+const MC2_STORAGE_KEY = "almau_micro_mc2_state_v5";
 const MC2_EXAM_DURATION_MS = 70 * 60 * 1000; // 70 минут
+const MC2_VIOLATION_PENALTY = 15; // Штраф 15 баллов при 3+ нарушениях
 
 const STUDENTS_MC2 = [
   { id: 1, name: "Айболқызы Алиназ" },
@@ -50,7 +52,7 @@ function getMC2State() {
     lockedStudent: false,
     startTime: null,
     tabLeaves: 0,
-    blocked: false,
+    penaltyAppliedTask: null,
     tasks: {}
   };
 }
@@ -138,7 +140,11 @@ function evaluateEssayMC2(essayText, expectedNumbers, keywordGroups, pasteCount)
   let riskLevel = 'НИЗКИЙ (Самостоятельно)';
   const reasons = [];
 
-  if (st.tabLeaves > 0) reasons.push(`уход со вкладки (${st.tabLeaves}x)`);
+  if ((st.tabLeaves || 0) >= 3) {
+    reasons.push(`ШТРАФ -15 б. (${st.tabLeaves} выходов со вкладки)`);
+  } else if (st.tabLeaves > 0) {
+    reasons.push(`уход со вкладки (${st.tabLeaves}x)`);
+  }
   if (pasteCount > 0) reasons.push(`вставка текста (${pasteCount}x)`);
   if (clicheCount >= 2 || (clicheCount >= 1 && hasLongDash)) reasons.push('клише нейросети');
   if (words >= 30 && numMatches === 0) reasons.push('нет цифр своего варианта');
@@ -179,14 +185,10 @@ function attachAntiCheatTextarea(textareaId, badgeId) {
 
 /**
  * Отправка результата БЕЗ показа набранных баллов студенту
+ * При >= 3 нарушениях применяется единовременный штраф -15 баллов и отметка в журнале
  */
 async function submitTaskResultMC2(taskKey, taskResultObj, statusEl) {
   const state = getMC2State();
-
-  if (state.blocked || (state.tabLeaves || 0) >= 3) {
-    statusEl.innerHTML = `<span class="text-red-400 font-bold">⛔ Доступ заблокирован за нарушение регламента (3 выхода со вкладки).</span>`;
-    return;
-  }
 
   if (!state.studentId || state.studentId === 0) {
     statusEl.innerHTML = `<span class="text-red-400 font-bold">⚠ Сначала выберите свою фамилию в верхнем списке!</span>`;
@@ -198,10 +200,30 @@ async function submitTaskResultMC2(taskKey, taskResultObj, statusEl) {
     return;
   }
 
+  const hasThreeViolations = (state.tabLeaves || 0) >= 3;
+  let finalScore = Number(taskResultObj.score || 0);
+  let finalBreakdown = taskResultObj.breakdown || '';
+
+  // Снимаем 15 баллов один раз на уровне первого отправляемого задания после 3-го нарушения
+  if (hasThreeViolations) {
+    if (!state.penaltyAppliedTask || !state.tasks[state.penaltyAppliedTask]) {
+      state.penaltyAppliedTask = taskKey;
+    }
+    if (state.penaltyAppliedTask === taskKey) {
+      finalScore = Math.max(0, Math.round((finalScore - MC2_VIOLATION_PENALTY) * 10) / 10);
+      finalBreakdown += ` | ШТРАФ -${MC2_VIOLATION_PENALTY} б. (${state.tabLeaves} выходов)`;
+    } else {
+      finalBreakdown += ` | Отметка: ${state.tabLeaves} выходов (штраф -${MC2_VIOLATION_PENALTY} учтён)`;
+    }
+  }
+
   state.lockedStudent = true;
   state.tasks[taskKey] = {
     ...taskResultObj,
+    score: finalScore,
+    breakdown: finalBreakdown,
     tabLeaves: state.tabLeaves || 0,
+    penaltyApplied: hasThreeViolations ? MC2_VIOLATION_PENALTY : 0,
     submittedAt: new Date().toISOString()
   };
   saveMC2State(state);
@@ -227,6 +249,8 @@ async function submitTaskResultMC2(taskKey, taskResultObj, statusEl) {
         studentName: state.studentName,
         variantId: state.studentId,
         tabLeaves: state.tabLeaves || 0,
+        penaltyPoints: hasThreeViolations ? MC2_VIOLATION_PENALTY : 0,
+        violationFlag: hasThreeViolations ? `3+ нарушений (-${MC2_VIOLATION_PENALTY} б.)` : 'OK',
         tasks: state.tasks
       })
     });
@@ -283,14 +307,28 @@ function initStudentSelector(onVariantChange) {
 }
 
 /**
- * Очистка введённых ответов и прогресса на 2-м предупреждении
+ * Очистка введённых ответов и прогресса при нарушении
  */
-function wipeStudentAnswersOnViolation() {
+function wipeStudentAnswersOnViolation(resetStudentChoice = false) {
   const st = getMC2State();
   st.tasks = {};
+  st.penaltyAppliedTask = null;
+
+  if (resetStudentChoice) {
+    st.studentId = 0;
+    st.studentName = "";
+    st.lockedStudent = false;
+  }
   saveMC2State(st);
 
-  // Очищаем все текстовые поля и числовые ответы на текущей странице
+  if (resetStudentChoice) {
+    const sel = document.getElementById('student-select');
+    if (sel) {
+      sel.disabled = false;
+      sel.value = "0";
+    }
+  }
+
   document.querySelectorAll('textarea').forEach(ta => {
     ta.value = '';
     ta.dispatchEvent(new Event('input'));
@@ -300,14 +338,12 @@ function wipeStudentAnswersOnViolation() {
       inp.value = '';
     }
   });
-  // Сбрасываем ползунки на минимум
   document.querySelectorAll('input[type="range"]').forEach(sl => {
     sl.value = sl.min || 0;
     sl.dispatchEvent(new Event('input'));
   });
-  // Очищаем статусы отправки
   document.querySelectorAll('[id^="status-"]').forEach(el => {
-    el.innerHTML = `<span class="text-red-400 font-semibold">⚠ Предыдущие ответы сброшены из-за повторного выхода со вкладки.</span>`;
+    el.innerHTML = `<span class="text-red-400 font-semibold">⚠ Предыдущие ответы сброшены из-за нарушения регламента.</span>`;
   });
 
   const badge = document.getElementById('global-progress-badge');
@@ -315,50 +351,31 @@ function wipeStudentAnswersOnViolation() {
 }
 
 /**
- * Постоянная блокировка экзамена на 3-м выходе со вкладки
+ * Сброс сессии на 3-м (и последующих) выходах:
+ * очищает ответы, закрывает доступ по паролю и открывает экран повторного входа
+ * с сохранением счётчика нарушений и штрафа -15 баллов.
  */
-function lockExamPermanently() {
+function forceReauthOnThirdViolation() {
+  const existingModal = document.getElementById('mc2-proctor-modal');
+  if (existingModal) existingModal.remove();
+
+  wipeStudentAnswersOnViolation(true);
+  sessionStorage.removeItem(MC2_SESSION_AUTH_KEY);
+
   const st = getMC2State();
-  st.blocked = true;
-  st.tasks = {};
-  saveMC2State(st);
-
-  document.querySelectorAll('button[id^="btn-submit"]').forEach(btn => {
-    btn.disabled = true;
-  });
-
-  let lockOverlay = document.getElementById('mc2-permanent-lock');
-  if (!lockOverlay) {
-    lockOverlay = document.createElement('div');
-    lockOverlay.id = 'mc2-permanent-lock';
-    lockOverlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090d16;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;color:#f8fafc;";
-    document.documentElement.appendChild(lockOverlay);
-  }
-
-  lockOverlay.innerHTML = `
-    <div style="max-width:460px;width:100%;background:#14171f;border:2px solid #ef4444;border-radius:18px;padding:30px 26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.85);">
-      <div style="font-size:44px;margin-bottom:10px;">⛔</div>
-      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#f87171;font-weight:700;margin-bottom:6px;">Микроэкономика • РК-2</div>
-      <h2 style="margin:0 0 12px;font-size:22px;font-weight:800;color:#f87171;">ЭКЗАМЕН ЗАБЛОКИРОВАН</h2>
-      <p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#cbd5e1;">
-        Зафиксирован <b>3-й выход</b> со страницы экзамена. В соответствии с регламентом РК-2 ваши данные очищены, а дальнейшее выполнение заданий заблокировано.
-      </p>
-      <div style="background:#0e1015;border:1px solid #334155;border-radius:10px;padding:10px;font-size:13px;color:#94a3b8;">
-        Студент: <b style="color:#f8fafc;">${st.studentName || 'Не выбран'}</b> • Нарушений: <b style="color:#f87171;">${st.tabLeaves}</b>
-      </div>
-    </div>
-  `;
+  renderMC2Gate(
+    `⛔ Зафиксировано ${st.tabLeaves} выходов со вкладки! Текущие ответы сброшены, в ведомость внесена отметка о нарушении и штраф −${MC2_VIOLATION_PENALTY} баллов. Введите пароль заново, чтобы продолжить.`
+  );
 }
+
+let proctoringInitialized = false;
 
 /**
  * Живой таймер 70:00 + 3-ступенчатый античитинг + Перетаскиваемый калькулятор
  */
 function initExamProctoringAndTools() {
-  const initialSt = getMC2State();
-  if (initialSt.blocked || (initialSt.tabLeaves || 0) >= 3) {
-    lockExamPermanently();
-    return;
-  }
+  if (proctoringInitialized) return;
+  proctoringInitialized = true;
 
   // 1. Таймер обратного отсчёта
   function startTimerLoop() {
@@ -400,7 +417,10 @@ function initExamProctoringAndTools() {
     setInterval(tick, 1000);
   }
 
-  // 2. Античитинг ухода со вкладки (1-й: предупреждение, 2-й: очистка данных, 3-й: блокировка)
+  // 2. Античитинг ухода со вкладки:
+  // 1-й -> предупреждение
+  // 2-й -> очистка данных
+  // 3-й и далее -> сброс + повторный вход по паролю + штраф -15 баллов в журнал
   let lastLeaveTs = 0;
   function handleTabLeave() {
     if (sessionStorage.getItem(MC2_SESSION_AUTH_KEY) !== "1") return;
@@ -409,18 +429,16 @@ function initExamProctoringAndTools() {
     lastLeaveTs = now;
 
     const st = getMC2State();
-    if (st.blocked) return;
-
     st.tabLeaves = (st.tabLeaves || 0) + 1;
     saveMC2State(st);
 
     if (st.tabLeaves === 1) {
       showProctorWarning(1);
     } else if (st.tabLeaves === 2) {
-      wipeStudentAnswersOnViolation();
+      wipeStudentAnswersOnViolation(false);
       showProctorWarning(2);
     } else {
-      lockExamPermanently();
+      forceReauthOnThirdViolation();
     }
   }
 
@@ -449,7 +467,7 @@ function initExamProctoringAndTools() {
         <p style="margin:0 0 16px;font-size:13.5px;line-height:1.5;color:#cbd5e1;">
           ${isFirst
             ? 'Во время РК-2 запрещено переключаться на другие вкладки и окна. Для расчётов используйте встроенный калькулятор (его можно свободно перетаскивать по экрану). <b>При повторном выходе все ваши ответы будут удалены!</b>'
-            : 'Вы повторно покинули страницу экзамена. Все введённые ранее расчёты, эссе и прогресс удалены. <b>При 3-м выходе доступ к экзамену будет полностью заблокирован!</b>'}
+            : `Вы повторно покинули страницу экзамена. Все введённые ранее расчёты и ответы удалены. <b>При 3-м выходе потребуется повторный вход по паролю, в журнал пойдёт отметка о нарушении и будет снято ${MC2_VIOLATION_PENALTY} баллов!</b>`}
         </p>
         <button onclick="document.getElementById('mc2-proctor-modal').remove()" style="width:100%;padding:11px;border:none;border-radius:10px;background:${isFirst ? '#f59e0b' : '#ef4444'};color:#090d16;font-weight:800;font-size:14px;cursor:pointer;">
           Понятно, вернуться к заданиям
@@ -458,7 +476,7 @@ function initExamProctoringAndTools() {
     `;
   }
 
-  // 3. Подключение кнопки калькулятора (если кнопки нет в шапке на task2-4 — создаём плавающую кнопку)
+  // 3. Подключение кнопки калькулятора
   let calcBtn = document.getElementById('btn-open-calc');
   if (!calcBtn && document.body) {
     calcBtn = document.createElement('button');
@@ -476,7 +494,7 @@ function initExamProctoringAndTools() {
 }
 
 /**
- * Встроенный перетаскиваемый калькулятор (не вызывает срабатывание античитинга)
+ * Встроенный перетаскиваемый калькулятор
  */
 function toggleBuiltinCalculator() {
   let box = document.getElementById('mc2-calc-box');
@@ -503,7 +521,6 @@ function toggleBuiltinCalculator() {
 
   document.getElementById('mc2-calc-close').addEventListener('click', () => box.remove());
 
-  // Логика перетаскивания калькулятора мышью и касанием
   const dragHandle = document.getElementById('mc2-calc-drag');
   let isDragging = false;
   let offsetX = 0;
@@ -572,22 +589,25 @@ function toggleBuiltinCalculator() {
   });
 }
 
-function enforceMC2Gate() {
-  if (sessionStorage.getItem(MC2_SESSION_AUTH_KEY) === "1") {
-    initExamProctoringAndTools();
-    return;
-  }
+function renderMC2Gate(warningNotice = "") {
+  if (document.getElementById("mc2-access-gate")) return;
 
   const prevOverflow = document.body ? document.body.style.overflow : "";
   if (document.body) document.body.style.overflow = "hidden";
+
+  const st = getMC2State();
+  const autoNotice = !warningNotice && (st.tabLeaves || 0) >= 3
+    ? `⚠ В журнале зафиксировано ${st.tabLeaves} выходов со вкладки (штраф −${MC2_VIOLATION_PENALTY} баллов). Введите пароль для продолжения работы.`
+    : warningNotice;
 
   const gate = document.createElement("div");
   gate.id = "mc2-access-gate";
   gate.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090d16;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f8fafc;";
   gate.innerHTML = `
-    <div style="width:100%;max-width:380px;background:#111827;border:1px solid #334155;border-radius:16px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.65);text-align:center;">
+    <div style="width:100%;max-width:410px;background:#111827;border:1px solid ${autoNotice ? '#ef4444' : '#334155'};border-radius:16px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.65);text-align:center;">
       <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;margin-bottom:8px;">Микроэкономика • РК-2</div>
       <h2 style="margin:0 0 8px;font-size:21px;font-weight:700;">Доступ к Рубежному контролю 2</h2>
+      ${autoNotice ? `<div style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);border-radius:10px;padding:10px;margin-bottom:14px;font-size:12.5px;line-height:1.45;color:#fca5a5;">${autoNotice}</div>` : ''}
       <p style="margin:0 0 18px;font-size:14px;line-height:1.45;color:#94a3b8;">Введите пароль доступа к модулю MC2. После входа запустится таймер 70 минут и контроль вкладок.</p>
       <input id="mc2-gate-input" type="password" autocomplete="off" placeholder="Введите пароль" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #475569;background:#090d16;color:#f8fafc;font-size:16px;text-align:center;outline:none;margin-bottom:10px;" />
       <div id="mc2-gate-error" style="min-height:20px;font-size:13px;color:#f87171;margin-bottom:12px;"></div>
@@ -604,10 +624,10 @@ function enforceMC2Gate() {
     const val = (input.value || "").trim().toUpperCase();
     if (val === MC2_ACCESS_CODE) {
       sessionStorage.setItem(MC2_SESSION_AUTH_KEY, "1");
-      const st = getMC2State();
-      if (!st.startTime) {
-        st.startTime = Date.now();
-        saveMC2State(st);
+      const currentSt = getMC2State();
+      if (!currentSt.startTime) {
+        currentSt.startTime = Date.now();
+        saveMC2State(currentSt);
       }
       if (document.body) document.body.style.overflow = prevOverflow || "";
       gate.remove();
@@ -622,6 +642,14 @@ function enforceMC2Gate() {
   btn.addEventListener("click", unlock);
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
   setTimeout(() => input && input.focus(), 50);
+}
+
+function enforceMC2Gate() {
+  if (sessionStorage.getItem(MC2_SESSION_AUTH_KEY) === "1") {
+    initExamProctoringAndTools();
+    return;
+  }
+  renderMC2Gate();
 }
 
 if (document.readyState === "loading") {
