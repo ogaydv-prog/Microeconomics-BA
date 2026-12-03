@@ -23,27 +23,34 @@
     <div class="max-w-7xl mx-auto mb-3 bg-[#14171f] border border-slate-700/80 rounded-xl p-3 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-slate-800">
             <div class="flex items-center gap-2.5">
+                <img src="https://ogaydv-prog.github.io/Microeconomics-BA/almau.jpg"
+                     onerror="this.onerror=null; this.src='../almau.jpg';"
+                     alt="AlmaU"
+                     class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-slate-600">
                 <span class="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">РК-2 • МИКРОЭКОНОМИКА</span>
                 <label for="student-select" class="text-xs font-semibold text-slate-300">Студент (вариант):</label>
                 <select id="student-select" class="bg-[#0d0f14] text-amber-300 font-semibold text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 focus:outline-none focus:border-amber-400"></select>
             </div>
-            <div class="flex items-center gap-3 text-xs">
-                <span class="text-slate-400">Регламент: <b class="text-slate-200">70 мин</b> (4 × 25 = 100 б.)</span>
+            <div class="flex items-center gap-2.5 text-xs">
+                <button id="btn-open-calc" type="button" class="px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-semibold transition cursor-pointer">
+                    🧮 Калькулятор
+                </button>
+                <span class="px-2.5 py-1 rounded-md bg-[#0d0f14] border border-slate-700 text-slate-300 font-mono">
+                    Осталось: <b id="exam-timer" class="text-emerald-400">70:00</b>
+                </span>
                 <span id="global-progress-badge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">Сдано: 0/4</span>
             </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5">
             <div class="flex flex-wrap gap-1.5">
-                <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 1: Монополия (MR=MC)</a>
-<a href="task2_duopoly.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 2: Дуополия Курно</a>
-<a href="task3_regulation.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 3: Антимонопольное регулирование</a>
-<a href="task4_mpl.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20">Задание 4: Предельный продукт труда (MPL)</a>
-
+                <a href="index_mc2.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 1: Монополия</a>
+                <a href="task2_duopoly.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 2: Дуополия Курно</a>
+                <a href="task3_regulation.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700">Задание 3: Антимонопольное регулирование</a>
+                <a href="task4_mpl.html" class="px-3 py-1.5 rounded-lg text-xs transition bg-sky-500 text-slate-950 font-bold shadow-lg shadow-sky-500/20">Задание 4: Предельный продукт труда (MPL)</a>
             </div>
-            <div class="text-[11px] text-slate-400 font-mono">Стартовое положение ползунков: минимальное (настройте по условию)</div>
+            <div class="text-[11px] text-amber-400/90 font-mono">⚠ Выход со вкладки фиксируется системой контроля</div>
         </div>
     </div>
-    
 
 <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- Left Column: Individual Business Case + Sliders -->
@@ -51,7 +58,7 @@
         <div>
             <div class="flex items-center justify-between border-b border-slate-700/80 pb-2 mb-3">
                 <h1 class="text-sm font-extrabold text-emerald-400 uppercase tracking-wide">Задание 4 (25 баллов): Предельный продукт труда</h1>
-                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[11px]">VMPL = P × MPL</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[11px]">5 + 15 + 5 б.</span>
             </div>
 
             <!-- Individual Industry Case -->
@@ -99,72 +106,81 @@
         </div>
 
         <div class="bg-[#12151b] border border-slate-800 rounded-lg p-2.5 text-[11px] text-slate-300 space-y-1">
-            <div class="font-bold text-amber-300">Правило найма конкурентной фирмы:</div>
-            <div>• Фирма нанимает каждого следующего работника, пока <span class="mono text-sky-300">VMPL = P × MPL ≥ W</span>.</div>
-            <div>• Как только <span class="mono text-rose-300">VMPL &lt; W</span>, наём становится убыточным (<span class="mono">Δπ &lt; 0</span>).</div>
+            <div class="font-bold text-amber-300">Порядок выполнения:</div>
+            <div>1. Установите цену <span class="mono text-sky-300">P</span> и ставку зарплаты <span class="mono text-rose-300">W</span> вашего варианта.</div>
+            <div>2. По данным выпуска <span class="mono">Q(L)</span> оцените вклад каждого работника (<span class="mono">L = 1…5</span>) и отметьте решение в таблице.</div>
+            <div>3. Задайте оптимальную численность <span class="mono text-emerald-300">L*</span> на ползунке и рассчитайте итог.</div>
         </div>
     </section>
 
-    <!-- Right Column: Production Function Graph + Dynamic Table + Answer -->
+    <!-- Right Column: Production Function Graph + Interactive Hiring Table + Answer -->
     <section class="lg:col-span-7 card rounded-xl p-4 flex flex-col justify-between space-y-3">
         <div>
             <div class="flex justify-between items-center border-b border-slate-700/80 pb-2 mb-2">
-                <h2 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">Производственная функция Q(L) и таблица найма фирмы</h2>
+                <h2 class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">Производственная функция Q(L) и решения по найму</h2>
                 <span class="mono text-[11px] text-slate-400" id="unit-label">Единицы выпуска</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
                 <!-- SVG Production Function Q(L) -->
-                <div class="md:col-span-6 bg-[#12151b] border border-slate-800 rounded-lg p-2">
+                <div class="md:col-span-6 bg-[#12151b] border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between">
                     <div class="text-[11px] font-bold text-emerald-300 mb-1">График производственной функции Q(L)</div>
                     <svg id="svgProdFunc" viewBox="0 0 360 225" class="w-full h-auto"></svg>
                 </div>
 
-                <!-- Dynamic Hiring Table -->
-                <div class="md:col-span-6 bg-[#12151b] border border-slate-800 rounded-lg p-2 overflow-x-auto">
-                    <div class="text-[11px] font-bold text-sky-300 mb-1">Таблица предельной отдачи и прибыли</div>
-                    <table class="w-full text-left border-collapse text-[10.5px]">
-                        <thead>
-                            <tr class="border-b border-slate-700 text-slate-400 mono">
-                                <th class="py-1 px-1">L</th>
-                                <th class="py-1 px-1">Q</th>
-                                <th class="py-1 px-1">MPL</th>
-                                <th class="py-1 px-1">VMPL</th>
-                                <th class="py-1 px-1">Δπ</th>
-                                <th class="py-1 px-1">Решение</th>
-                            </tr>
-                        </thead>
-                        <tbody id="mplTableBody"></tbody>
-                    </table>
+                <!-- Interactive Hiring Decision Table (only L, Q and student's decision toggles) -->
+                <div class="md:col-span-6 bg-[#12151b] border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-bold text-sky-300">Данные выпуска и отметка найма</span>
+                            <span class="text-[10px] text-slate-400">Отметьте по каждому L</span>
+                        </div>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-slate-400 mono text-[11px]">
+                                    <th class="py-1.5 px-2">L (чел.)</th>
+                                    <th class="py-1.5 px-2">Выпуск Q</th>
+                                    <th class="py-1.5 px-2 text-right">Решение фирмы</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mplTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="text-[10px] text-slate-400 pt-2 border-t border-slate-800/80 mt-2">
+                        Используйте калькулятор для расчёта предельного продукта и его денежной оценки.
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Student Submission Block -->
         <div class="bg-[#12151b] border border-slate-700/80 rounded-xl p-3 space-y-2.5 text-xs">
-            <div class="font-bold text-emerald-400 uppercase tracking-wide">Блок ответа студента (25 баллов):</div>
+            <div class="flex flex-wrap items-center justify-between gap-1 border-b border-slate-800 pb-1.5">
+                <span class="font-bold text-emerald-400 uppercase tracking-wide">Блок ответа студента (25 баллов):</span>
+                <span class="text-[11px] text-amber-300 font-semibold">Шаг 1 (5 б.): Параметры P, W, отметки в таблице и выбор L*</span>
+            </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
                 <div>
                     <label class="block text-[11px] text-slate-300 mb-1 font-semibold">
-                        Шаг 2 (5 б.): Рассчитайте <span class="text-emerald-400">суммарный прирост прибыли (ΣΔπ)</span> от найма оптимального числа работников <span class="text-amber-300 font-mono">L*</span>:
+                        Шаг 2 (15 б.): Рассчитайте <span class="text-emerald-400">суммарный прирост прибыли (ΣΔπ)</span> от найма выбранного числа работников <span class="text-amber-300 font-mono">L*</span>:
                     </label>
-                    <input type="number" step="1" id="input-total-pi" placeholder="Например: 1800" class="w-full bg-[#191d26] border border-slate-700 rounded-lg px-3 py-1.5 mono text-sm text-white focus:outline-none focus:border-emerald-400">
-                    <div class="text-[10px] text-slate-500 mt-0.5">Сложите положительные значения Δπ = VMPL − W для всех нанятых L* работников</div>
+                    <input type="number" step="1" id="input-total-pi" placeholder="Введите числовое значение" class="w-full bg-[#191d26] border border-slate-700 rounded-lg px-3 py-2 mono text-sm text-white focus:outline-none focus:border-emerald-400">
+                    <div class="text-[10px] text-slate-400 mt-1">Учтите совокупную дополнительную выручку и расходы на оплату труда нанятых работников.</div>
                 </div>
 
                 <div>
                     <div class="flex justify-between items-center mb-1">
-                        <label class="text-[11px] text-slate-300 font-semibold">Шаг 3 (10 б.): Вывод (30–50 слов):</label>
+                        <label class="text-[11px] text-slate-300 font-semibold">Шаг 3 (5 б.): Вывод (30–50 слов):</label>
                         <span id="word-badge-4" class="text-[10px] font-mono px-2 py-0.5 rounded border border-slate-700">0 слов</span>
                     </div>
-                    <textarea id="essay-4" rows="3" placeholder="Объясните, почему убывает MPL при фиксированном оборудовании, почему фирма останавливает найм на L* работниках и почему следующий работник убыточен (укажите цифры)..." class="w-full bg-[#191d26] border border-slate-700 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-400"></textarea>
+                    <textarea id="essay-4" placeholder="Объясните динамику предельного продукта труда, критерий остановки найма на уровне L* и экономический результат для фирмы..." class="w-full h-24 resize-none overflow-y-auto bg-[#191d26] border border-slate-700 rounded-lg p-2 text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-emerald-400"></textarea>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button id="btn-submit-4" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-500/20">
-                    Проверить и отправить Задание 4
+                    Отправить ответ (Задание 4)
                 </button>
                 <div id="status-4" class="text-[11px] text-slate-300"></div>
             </div>
@@ -196,6 +212,7 @@ const CASES_T4 = [
 ];
 
 let currentCase4 = CASES_T4[0];
+let studentDecisions4 = { 1: null, 2: null, 3: null, 4: null, 5: null };
 const pasteTracker4 = attachAntiCheatTextarea('essay-4', 'word-badge-4');
 
 function getRows4(c) {
@@ -206,20 +223,26 @@ function getRows4(c) {
     }));
 }
 
+function setWorkerDecision4(workerL, decisionBool) {
+    studentDecisions4[workerL] = decisionBool;
+    updateSim4();
+}
+
 function loadVariant4(variantId) {
     currentCase4 = CASES_T4[(variantId - 1) % CASES_T4.length];
+    studentDecisions4 = { 1: null, 2: null, 3: null, 4: null, 5: null };
+
     document.getElementById('case-title').textContent = currentCase4.title;
     document.getElementById('case-desc').textContent =
-        `Оборудование и площадь помещения фиксированы. Установите цену готовой продукции P и рыночную зарплату W вашего варианта, изучите таблицу предельного продукта и выставьте оптимальное число работников L*.`;
+        `Оборудование и площадь помещения фиксированы. Установите цену готовой продукции P и рыночную зарплату W вашего варианта, рассчитайте отдачу каждого работника по таблице выпуска, отметьте решение по каждому из них и выберите оптимальное число работников L*.`;
     document.getElementById('case-params').innerHTML = `
         <div>Цена единицы: <span class="text-sky-400 font-bold">P = ${currentCase4.p}</span></div>
         <div>Зарплата (смена): <span class="text-rose-400 font-bold">W = ${currentCase4.w}</span></div>
         <div>Единица выпуска: <span class="text-amber-300 font-bold">${currentCase4.unit}</span></div>
-        <div>Цель: <span class="text-emerald-400 font-bold">Выбрать L* (VMPL ≥ W)</span></div>
+        <div>Задача: <span class="text-emerald-400 font-bold">Отбор L = 1…5 и L*</span></div>
     `;
     document.getElementById('unit-label').textContent = `Выпуск (${currentCase4.unit})`;
 
-    // Reset sliders to minimum
     document.getElementById('pricePSlider').value = 10;
     document.getElementById('wageWSlider').value = 200;
     document.getElementById('workersSlider').value = 0;
@@ -237,31 +260,45 @@ function updateSim4() {
 
     const rows = getRows4(currentCase4);
 
-    // Render Hiring Table
-    document.getElementById('mplTableBody').innerHTML = rows.slice(1).map(r => {
-        const vmpl = P * r.MPL;
-        const dPi = vmpl - W;
-        const shouldHire = vmpl >= W;
+    document.getElementById('mplTableBody').innerHTML = rows.map(r => {
+        if (r.L === 0) {
+            return `
+                <tr class="border-b border-slate-800/70 text-slate-400">
+                    <td class="py-1.5 px-2 mono font-bold">0</td>
+                    <td class="py-1.5 px-2 mono">0</td>
+                    <td class="py-1.5 px-2 text-right text-[10.5px] italic">Базовый уровень</td>
+                </tr>
+            `;
+        }
+        const dec = studentDecisions4[r.L];
         const isCurrent = r.L === selectedL;
+        const hireBtnClass = dec === true
+            ? 'bg-emerald-500 text-slate-950 font-extrabold border-emerald-400'
+            : 'bg-[#191d26] text-slate-300 hover:border-emerald-500/60 border-slate-700';
+        const skipBtnClass = dec === false
+            ? 'bg-rose-500 text-white font-extrabold border-rose-400'
+            : 'bg-[#191d26] text-slate-300 hover:border-rose-500/60 border-slate-700';
+
         return `
-            <tr class="border-b border-slate-800 ${isCurrent ? 'bg-emerald-500/15' : ''}">
-                <td class="py-1.5 px-1 mono font-bold">${r.L}</td>
-                <td class="py-1.5 px-1 mono">${r.Q}</td>
-                <td class="py-1.5 px-1 mono text-emerald-400">+${r.MPL}</td>
-                <td class="py-1.5 px-1 mono text-sky-400 font-bold">${vmpl}</td>
-                <td class="py-1.5 px-1 mono font-bold ${dPi >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${dPi >= 0 ? '+' : ''}${dPi}</td>
-                <td class="py-1.5 px-1">
-                    <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${shouldHire ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                        ${shouldHire ? 'Нанять' : 'Отказ'}
-                    </span>
+            <tr class="border-b border-slate-800 ${isCurrent ? 'bg-emerald-500/10' : ''}">
+                <td class="py-1.5 px-2 mono font-bold text-slate-200">${r.L}</td>
+                <td class="py-1.5 px-2 mono font-bold text-amber-300">${r.Q}</td>
+                <td class="py-1.5 px-2 text-right">
+                    <div class="inline-flex gap-1">
+                        <button type="button" onclick="setWorkerDecision4(${r.L}, true)" class="px-2 py-0.5 rounded border text-[10.5px] transition cursor-pointer ${hireBtnClass}">
+                            Нанять
+                        </button>
+                        <button type="button" onclick="setWorkerDecision4(${r.L}, false)" class="px-2 py-0.5 rounded border text-[10.5px] transition cursor-pointer ${skipBtnClass}">
+                            Отказ
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;
     }).join('');
 
-    // Draw Production Function Q(L) SVG
     const svg = document.getElementById('svgProdFunc');
-    const maxQ = Math.max(...currentCase4.qArr) * 1.1;
+    const maxQ = Math.max(...currentCase4.qArr) * 1.12;
     const gx = l => 42 + (l / 5) * 295;
     const gy = q => 190 - (q / maxQ) * 165;
 
@@ -277,7 +314,7 @@ function updateSim4() {
     }
 
     const fullPts = rows.map(r => `${gx(r.L)},${gy(r.Q)}`).join(' ');
-    html += `<polyline points="${fullPts}" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4,3" opacity="0.3"/>`;
+    html += `<polyline points="${fullPts}" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4,3" opacity="0.35"/>`;
 
     const activeSlice = rows.slice(0, selectedL + 1);
     const activePts = activeSlice.map(r => `${gx(r.L)},${gy(r.Q)}`).join(' ');
@@ -289,10 +326,12 @@ function updateSim4() {
             html += `
                 <line x1="${gx(prev.L)}" y1="${gy(prev.Q)}" x2="${gx(r.L)}" y2="${gy(prev.Q)}" stroke="#38bdf8" stroke-dasharray="2,2"/>
                 <line x1="${gx(r.L)}" y1="${gy(prev.Q)}" x2="${gx(r.L)}" y2="${gy(r.Q)}" stroke="#38bdf8" stroke-width="1.8"/>
-                <text x="${gx(r.L) + 4}" y="${(gy(prev.Q) + gy(r.Q)) / 2 + 3}" fill="#38bdf8" font-size="9" font-weight="bold">+${r.MPL}</text>
             `;
         }
-        html += `<circle cx="${gx(r.L)}" cy="${gy(r.Q)}" r="4.5" fill="#34d399" stroke="#121417" stroke-width="1.5"/>`;
+        html += `
+            <circle cx="${gx(r.L)}" cy="${gy(r.Q)}" r="4.5" fill="#34d399" stroke="#121417" stroke-width="1.5"/>
+            <text x="${gx(r.L)}" y="${gy(r.Q) - 8}" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">${r.Q}</text>
+        `;
     });
 
     svg.innerHTML = html;
@@ -310,30 +349,41 @@ document.getElementById('btn-submit-4').addEventListener('click', () => {
     const rows = getRows4(currentCase4);
     let optL = 0;
     let trueTotalPi = 0;
+    let correctMarks = 0;
+
     rows.slice(1).forEach(r => {
         const vmpl = currentCase4.p * r.MPL;
-        if (vmpl >= currentCase4.w) {
+        const shouldHire = vmpl >= currentCase4.w;
+        if (shouldHire) {
             optL = r.L;
             trueTotalPi += (vmpl - currentCase4.w);
         }
+        if (studentDecisions4[r.L] === shouldHire) {
+            correctMarks++;
+        }
     });
 
+    // Шаг 1 (5 баллов): P (1 б.) + W (1 б.) + отметки в таблице по 5 работникам (1.5 б.) + выбор L* (1.5 б.)
     let simScore = 0;
-    if (P === currentCase4.p) simScore += 3;
-    if (W === currentCase4.w) simScore += 3;
-    if (selectedL === optL) simScore += 4;
+    if (P === currentCase4.p) simScore += 1;
+    if (W === currentCase4.w) simScore += 1;
+    simScore += (correctMarks / 5) * 1.5;
+    if (selectedL === optL) simScore += 1.5;
+    simScore = Math.min(5, Math.round(simScore * 10) / 10);
 
+    // Шаг 2 (15 баллов): расчёт суммарного прироста прибыли ΣΔπ
     const userTotalPi = parseFloat(document.getElementById('input-total-pi').value);
     let calcScore = 0;
     if (!isNaN(userTotalPi) && Math.abs(userTotalPi - trueTotalPi) <= Math.max(5, trueTotalPi * 0.03)) {
-        calcScore = 5;
+        calcScore = 15;
     } else if (!isNaN(userTotalPi) && Math.abs(userTotalPi - trueTotalPi) <= trueTotalPi * 0.1) {
-        calcScore = 2.5;
+        calcScore = 7.5;
     }
 
     const optMPL = rows[optL] ? rows[optL].MPL : 0;
     const optVMPL = currentCase4.p * optMPL;
 
+    // Шаг 3 (5 баллов): вывод (30–50 слов)
     const essayText = document.getElementById('essay-4').value;
     const essayEval = evaluateEssayMC2(
         essayText,
@@ -341,9 +391,10 @@ document.getElementById('btn-submit-4').addEventListener('click', () => {
         [['mpl', 'предельн'], ['vmpl', 'стоимост', 'выручк'], ['убыва', 'снижа', 'оборудован', 'фиксир'], ['зарплат', 'прибыл', 'убыт']],
         pasteTracker4.pasteCount
     );
+    const essayScore5 = Math.round(essayEval.score * 0.5 * 10) / 10;
 
-    const totalTask4 = Math.round((simScore + calcScore + essayEval.score) * 10) / 10;
-    const breakdown = `Симулятор:${simScore}/10 (L*=${optL}) | Прибыль ΣΔπ:${calcScore}/5 (эталон ${trueTotalPi}) | Эссе:${essayEval.score}/10`;
+    const totalTask4 = Math.round((simScore + calcScore + essayScore5) * 10) / 10;
+    const breakdown = `Настройка:${simScore}/5 (отметки ${correctMarks}/5, L*=${optL}) | Прибыль ΣΔπ:${calcScore}/15 (эталон ${trueTotalPi}) | Вывод:${essayScore5}/5`;
 
     submitTaskResultMC2('task4', {
         score: totalTask4,
