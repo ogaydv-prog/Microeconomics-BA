@@ -1,16 +1,16 @@
 /**
- * Единый движок РК-2 (Микроэкономика):
- * - Пароль доступа MICMC2BA при каждом новом открытии вкладки
- * - Обязательный выбор студента из списка
- * - Таймер обратного отсчёта 70 минут (единый на все 4 задания)
- * - 3-ступенчатый античитинг ухода со вкладки:
- *   1-й раз -> предупреждение
- *   2-й раз -> очистка текущих ответов
- *   3-й раз -> блокировка ТОЛЬКО текущей сессии вкладки (не навсегда!).
- *              При перезагрузке страницы (F5) или новом входе — заходит заново по паролю,
- *              а отметка о 3 нарушениях и штраф -15 б. сохраняются для ведомости.
- * - Перетаскиваемый встроенный калькулятор
- * - Скрытие баллов от студента при отправке
+- Единый движок РК-2 (Микроэкономика):
+- - Пароль доступа MICMC2BA при каждом новом открытии вкладки
+- - Обязательный выбор студента из списка
+- - Таймер обратного отсчёта 70 минут (единый на все 4 задания)
+- - 3-ступенчатый античитинг ухода со вкладки (с игнорированием переходов между заданиями РК-2):
+-   1-й раз -> предупреждение
+-   2-й раз -> очистка текущих ответов
+-   3-й раз -> блокировка ТОЛЬКО текущей сессии вкладки (не навсегда!).
+-              При перезагрузке страницы (F5) или новом входе — заходит заново по паролю,
+-              а отметка о 3 нарушениях и штраф -15 б. сохраняются для ведомости.
+- - Перетаскиваемый встроенный калькулятор
+- - Скрытие баллов от студента при отправке
  */
 
 const WEBHOOK_URL_MC2 = "https://script.google.com/macros/s/AKfycbxSt6wp-J5vQowpmvs7BIVsS_2oIW5G3GJzy4gOjDbxKOBemB4HWF7FU7KXA8PHoNIK/exec";
@@ -20,6 +20,29 @@ const MC2_SESSION_LOCK_KEY = "almau_micro_mc2_session_lock_v7";
 const MC2_STORAGE_KEY = "almau_micro_mc2_state_v7";
 const MC2_EXAM_DURATION_MS = 70 * 60 * 1000; // 70 минут
 const MC2_VIOLATION_PENALTY = 15; // Штраф 15 баллов при 3+ нарушениях
+
+const MC2_INTERNAL_PAGES = new Set([
+  "index_mc2.html",
+  "task2_duopoly.html",
+  "task3_regulation.html",
+  "task4_mpl.html"
+]);
+let mc2InternalNavUntil = 0;
+
+function markMC2InternalNavigation(href) {
+  if (!href) return;
+  const cleanFile = href.split("/").pop().split("?")[0].split("#")[0];
+  if (MC2_INTERNAL_PAGES.has(cleanFile)) {
+    mc2InternalNavUntil = Date.now() + 3000;
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+  if (link) {
+    markMC2InternalNavigation(link.getAttribute("href"));
+  }
+}, true);
 
 const STUDENTS_MC2 = [
   { id: 1, name: "Айболқызы Алиназ" },
@@ -199,7 +222,7 @@ function attachAntiCheatTextarea(textareaId, badgeId) {
 }
 
 /**
- * Отправка результата БЕЗ показа набранных баллов студенту
+- Отправка результата БЕЗ показа набранных баллов студенту
  */
 async function submitTaskResultMC2(taskKey, taskResultObj, statusEl) {
   const state = getMC2State();
@@ -320,7 +343,7 @@ function initStudentSelector(onVariantChange) {
 }
 
 /**
- * Очистка введённых ответов при нарушении
+- Очистка введённых ответов при нарушении
  */
 function wipeStudentAnswersOnViolation(resetStudentChoice = false) {
   const st = getMC2State();
@@ -364,9 +387,9 @@ function wipeStudentAnswersOnViolation(resetStudentChoice = false) {
 }
 
 /**
- * Временная блокировка текущей сессии на 3-м выходе со вкладки.
- * НЕ привязывается к браузеру навсегда: при перезагрузке страницы или новом входе
- * пользователь снова попадает на окно пароля и может зайти заново.
+- Временная блокировка текущей сессии на 3-м выходе со вкладки.
+- НЕ привязывается к браузеру навсегда: при перезагрузке страницы или новом входе
+- пользователь снова попадает на окно пароля и может зайти заново.
  */
 function showTemporarySessionLock() {
   const existingModal = document.getElementById('mc2-proctor-modal');
@@ -415,7 +438,7 @@ function showTemporarySessionLock() {
 let proctoringInitialized = false;
 
 /**
- * Живой таймер 70:00 + 3-ступенчатый античитинг + Перетаскиваемый калькулятор
+- Живой таймер 70:00 + 3-ступенчатый античитинг + Перетаскиваемый калькулятор
  */
 function initExamProctoringAndTools() {
   if (proctoringInitialized) return;
@@ -462,6 +485,7 @@ function initExamProctoringAndTools() {
 
   let lastLeaveTs = 0;
   function handleTabLeave() {
+    if (Date.now() < mc2InternalNavUntil) return;
     if (sessionStorage.getItem(MC2_SESSION_AUTH_KEY) !== "1") return;
     if (sessionStorage.getItem(MC2_SESSION_LOCK_KEY) === "1") return;
 
@@ -534,7 +558,7 @@ function initExamProctoringAndTools() {
 }
 
 /**
- * Встроенный перетаскиваемый калькулятор
+- Встроенный перетаскиваемый калькулятор
  */
 function toggleBuiltinCalculator() {
   let box = document.getElementById('mc2-calc-box');
