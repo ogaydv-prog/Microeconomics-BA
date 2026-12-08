@@ -3,571 +3,1337 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Global Income Inequality Sandbox | AlmaU</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts -->
+    <title>Кривая Лоренца, неравенство и бедность | Микроэкономика</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
+        :root {
+            --bg-main: #121417;
+            --bg-surface: #1b1e24;
+            --bg-panel: #22262e;
+            --bg-elevated: #2a2f3a;
+            --border-subtle: #323846;
+            --border-bright: #464e61;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --neon-blue: #38bdf8;
+            --neon-blue-glow: rgba(56, 189, 248, 0.35);
+            --neon-red: #fb7185;
+            --neon-red-glow: rgba(251, 113, 133, 0.35);
+            --neon-emerald: #34d399;
+            --neon-amber: #fbbf24;
+            --neon-violet: #a78bfa;
         }
 
-        .font-mono-num {
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 15% 0%, #1d222b 0%, var(--bg-main) 55%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mono {
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Винтажные радио-слайдеры с цветными рисками */
-        input[type=range].retro-slider {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 10px;
-            border-radius: 5px;
-            background: #e2e8f0;
-            outline: none;
-            border: 1px solid #cbd5e1;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+        header {
+            background: rgba(18, 20, 23, 0.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 50;
         }
 
-        input[type=range].retro-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 18px;
-            height: 26px;
-            border-radius: 4px;
-            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-            border: 1px solid #64748b;
-            cursor: pointer;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.8);
-            transition: transform 0.1s ease;
-        }
-
-        input[type=range].retro-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.1);
-        }
-
-        input[type=range].slider-q1::-webkit-slider-thumb {
-            background: linear-gradient(90deg, #e2e8f0 40%, #ef4444 41%, #ef4444 59%, #e2e8f0 60%);
-        }
-        input[type=range].slider-q2::-webkit-slider-thumb {
-            background: linear-gradient(90deg, #e2e8f0 40%, #f97316 41%, #f97316 59%, #e2e8f0 60%);
-        }
-        input[type=range].slider-q3::-webkit-slider-thumb {
-            background: linear-gradient(90deg, #e2e8f0 40%, #eab308 41%, #eab308 59%, #e2e8f0 60%);
-        }
-        input[type=range].slider-q4::-webkit-slider-thumb {
-            background: linear-gradient(90deg, #e2e8f0 40%, #10b981 41%, #10b981 59%, #e2e8f0 60%);
-        }
-
-        /* Контейнер графика */
-        .chart-box {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-        }
-
-        .canvas-container {
-            position: relative;
-            width: 100%;
-            max-width: 580px;
+        .container {
+            max-width: 1420px;
             margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 6px 10px;
+            flex-shrink: 0;
+        }
+
+        .logo-box img {
+            height: 44px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand h1 {
+            font-size: clamp(18px, 2vw, 23px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--neon-blue);
+            margin-top: 3px;
+        }
+
+        .brand-sub-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            display: inline-block;
+        }
+
+        .lang-switch {
+            display: flex;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 6px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lang-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .lang-btn.active {
+            background: var(--neon-blue);
+            color: #0b0f14;
+            box-shadow: 0 0 12px var(--neon-blue-glow);
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 20px 0 48px;
+        }
+
+        .hero-box {
+            background: linear-gradient(125deg, rgba(56, 189, 248, 0.08), rgba(251, 113, 133, 0.05) 45%, var(--bg-surface));
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+        }
+
+        .eyebrow {
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--neon-blue);
+            margin-bottom: 6px;
+        }
+
+        .hero-box h2 {
+            font-size: clamp(20px, 2.3vw, 25px);
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            margin-bottom: 8px;
+        }
+
+        .hero-box p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            max-width: 1080px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h3 {
+            font-size: 15.5px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .callout {
+            background: var(--bg-panel);
+            border-left: 4px solid var(--neon-blue);
+            border-radius: 0 12px 12px 0;
+            padding: 12px 14px;
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .callout.red { border-left-color: var(--neon-red); }
+        .callout.amber { border-left-color: var(--neon-amber); }
+        .callout.emerald { border-left-color: var(--neon-emerald); }
+        .callout.violet { border-left-color: var(--neon-violet); }
+
+        .callout strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 3px;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .formula-box {
+            background: #0e1013;
+            border: 1px solid var(--border-bright);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--neon-blue);
+            margin: 10px 0;
+            text-align: center;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.45);
+        }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            background: #12151a;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 7px 8px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--bg-elevated);
+            color: var(--neon-blue);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        .country-select {
+            width: 100%;
+            background: #14171d;
+            border: 1px solid var(--border-bright);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 8px 10px;
+            border-radius: 9px;
+            outline: none;
+            cursor: pointer;
+            margin-bottom: 9px;
+        }
+
+        .country-select:focus {
+            border-color: var(--neon-blue);
+        }
+
+        /* Слайдеры */
+        .vintage-control {
+            background: #15181d;
+            border: 1px solid #2e3440;
+            border-radius: 10px;
+            padding: 8px 11px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .vintage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 11.5px;
+            font-weight: 700;
+            gap: 6px;
+        }
+
+        .vintage-readout {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 5px;
+            background: #0b0d10;
+            border: 1px solid #323846;
+            white-space: nowrap;
+        }
+
+        .radio-dial-wrap {
+            position: relative;
+            padding: 6px 5px 10px;
+            background: linear-gradient(180deg, #0c0e12 0%, #191d24 100%);
+            border: 1px solid #383f4e;
+            border-radius: 7px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+        }
+
+        .radio-ticks {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 3px;
+            height: 5px;
+            background-image: repeating-linear-gradient(
+                to right,
+                #64748b 0px,
+                #64748b 1px,
+                transparent 1px,
+                transparent 10%
+            );
+            opacity: 0.65;
+            pointer-events: none;
+        }
+
+        .radio-ticks::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: -2px;
+            width: 2px;
+            height: 8px;
+            background: var(--neon-amber);
+            transform: translateX(-50%);
+        }
+
+        input[type="range"].vintage-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            background: #262b34;
+            border-radius: 3px;
+            outline: none;
+            position: relative;
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        input[type="range"].vintage-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 20px;
+            border-radius: 3.5px;
+            border: 1.5px solid #94a3b8;
+            cursor: grab;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 10px var(--thumb-glow, rgba(56, 189, 248, 0.6));
+            background: linear-gradient(
+                90deg,
+                #1e232b 0%,
+                #333b48 36%,
+                var(--thumb-stripe, #38bdf8) 44%,
+                var(--thumb-stripe, #38bdf8) 56%,
+                #333b48 64%,
+                #1e232b 100%
+            );
+        }
+
+        input[type="range"].vintage-slider::-moz-range-thumb {
+            width: 14px;
+            height: 20px;
+            border-radius: 3.5px;
+            border: 1.5px solid #94a3b8;
+            cursor: grab;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 10px var(--thumb-glow, rgba(56, 189, 248, 0.6));
+            background: linear-gradient(
+                90deg,
+                #1e232b 0%,
+                #333b48 36%,
+                var(--thumb-stripe, #38bdf8) 44%,
+                var(--thumb-stripe, #38bdf8) 56%,
+                #333b48 64%,
+                #1e232b 100%
+            );
+        }
+
+        .slider-blue { --thumb-stripe: #38bdf8; --thumb-glow: rgba(56, 189, 248, 0.65); }
+        .slider-red { --thumb-stripe: #fb7185; --thumb-glow: rgba(251, 113, 133, 0.65); }
+        .slider-emerald { --thumb-stripe: #34d399; --thumb-glow: rgba(52, 211, 153, 0.65); }
+        .slider-amber { --thumb-stripe: #fbbf24; --thumb-glow: rgba(251, 191, 36, 0.65); }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            margin-top: 7px;
+        }
+
+        .btn-preset {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 8px 9px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-preset:hover, .btn-preset.active {
+            border-color: var(--neon-blue);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .kpi-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .kpi-card span {
+            font-size: 9.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 3px;
+            font-weight: 700;
+        }
+
+        .kpi-card strong {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15.5px;
+            font-weight: 800;
+        }
+
+        .svg-box {
+            background: #14171c;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px 14px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .svg-box svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin-top: 8px;
+        }
+
+        .data-table th, .data-table td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .data-table th {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            background: var(--bg-panel);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .badge-blue { background: rgba(56, 189, 248, 0.15); color: var(--neon-blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+        .badge-red { background: rgba(251, 113, 133, 0.15); color: var(--neon-red); border: 1px solid rgba(251, 113, 133, 0.35); }
+        .badge-emerald { background: rgba(52, 211, 153, 0.15); color: var(--neon-emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+        .badge-amber { background: rgba(251, 191, 36, 0.15); color: var(--neon-amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+        .badge-violet { background: rgba(167, 139, 250, 0.15); color: var(--neon-violet); border: 1px solid rgba(167, 139, 250, 0.35); }
+
+        .status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            border-radius: 11px;
+            padding: 9px 13px;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(18, 20, 23, 0.85);
+            padding: 16px 20px;
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 1120px) {
+            .sim-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .kpi-row { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased">
+<body>
 
-    <!-- Header Section -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 lg:px-8 py-3.5">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-[#004B87] flex items-center justify-center font-extrabold text-white text-base shadow-sm">
-                    📊
+<header>
+    <div class="container">
+        <div class="topbar">
+            <div class="brand">
+                <div class="logo-box">
+                    <img src="almau.jpg" alt="AlmaU — Школа цифровых технологий и экономики">
                 </div>
                 <div>
-                    <h1 class="text-base md:text-lg font-extrabold text-slate-900 tracking-tight" id="hdr-title">
-                        Global Income Inequality Sandbox
-                    </h1>
-                    <p class="text-xs text-slate-500 font-medium" id="hdr-subtitle">
-                        Симулятор кривой Лоренца и индекса Джини • Almaty Management University
-                    </p>
+                    <h1 data-i18n="mainTitle">Кривая Лоренца, измерение неравенства и бедности</h1>
+                    <div class="brand-sub">
+                        <span class="brand-sub-dot"></span>
+                        <span data-i18n="mainSub">Микроэкономика • Школа цифровых технологий и экономики</span>
+                    </div>
                 </div>
             </div>
-
-            <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-200 transition-all flex items-center gap-1.5">
-                🌐 <span id="lang-btn-text">EN</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- Main Content Area -->
-    <main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-6 flex-1 space-y-6">
-
-        <!-- Селектор стран -->
-        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
-                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap" id="lbl-preset">
-                    Выберите страну (24 Экономики):
-                </label>
-                <select id="country-select" onchange="loadCountryPreset(this.value)" class="w-full sm:w-72 bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-blue-600 transition-colors">
-                    <!-- Заполняется JS -->
-                </select>
-            </div>
-
-            <div class="text-xs text-slate-600 font-semibold bg-slate-100 px-3 py-2 rounded-lg border border-slate-200" id="match-status-box">
-                Анализ совпадения: <span id="country-match-tag" class="text-blue-900 font-extrabold">Kazakhstan 🇰🇿</span>
+            <div class="lang-switch" role="group" aria-label="Language">
+                <button class="lang-btn active" id="btnRu" onclick="setLang('ru')">РУС</button>
+                <button class="lang-btn" id="btnEn" onclick="setLang('en')">ENG</button>
             </div>
         </div>
+    </div>
+</header>
 
-        <!-- Двухколоночный макет -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<main class="container">
 
-            <!-- ЛЕВАЯ КОЛОНКА: Слайдеры + Пояснения -->
-            <div class="lg:col-span-5 space-y-6">
-                
-                <!-- Винтажные Слайдеры -->
-                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
-                    <div class="border-b border-slate-100 pb-2">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800" id="sliders-title">
-                            🎛️ Настройка квинтилей
-                        </h3>
-                        <p class="text-[11px] text-slate-500 font-medium mt-0.5" id="sliders-subtitle">
-                            Накопительные доли доходов населения (от Q1 до Q4)
-                        </p>
-                    </div>
+    <div class="hero-box">
+        <div class="eyebrow" data-i18n="t1Eye">Позитивный анализ и измерители распределения</div>
+        <h2 data-i18n="t1Title">Как читать данные о неравенстве, бедности и кривой Лоренца</h2>
+        <p data-i18n="t1Lead">Тема посвящена позитивному анализу распределения доходов, построению кривой Лоренца, расчёту коэффициента Джини и компромиссу между равенством и экономической эффективностью (equity vs. efficiency). Ключевое правило: отличать саму экономическую концепцию неравенства от конкретного статистического измерителя.</p>
+    </div>
 
-                    <div class="space-y-3.5">
-                        <!-- Q1 -->
-                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="font-bold text-slate-700 flex items-center gap-1.5" id="lbl-q1">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> Q1 (Бедные 20%)
-                                </span>
-                                <span id="q1-val" class="font-black text-red-600 font-mono-num text-xs">9.0%</span>
-                            </div>
-                            <input type="range" id="q1-range" min="1" max="20" step="0.1" value="9.0" oninput="updateCalculations()" class="retro-slider slider-q1">
-                        </div>
+    <!-- UNIFIED LORENZ CURVE & GINI SANDBOX -->
+    <div class="sim-grid" style="margin-bottom: 18px;">
+        <div class="card">
+            <h3>
+                <span data-i18n="lorenzCtrlTitle">Модель кривой Лоренца и Джини</span>
+                <span class="badge badge-red">LORENZ &amp; GINI</span>
+            </h3>
+            <p style="margin-bottom: 9px;" data-i18n="lorenzCtrlDesc">Выберите страну (24 экономики), настройте квинтили Q1–Q4 или параметрическую кривую.</p>
 
-                        <!-- Q2 -->
-                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="font-bold text-slate-700 flex items-center gap-1.5" id="lbl-q2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span> Q2 (До 40%)
-                                </span>
-                                <span id="q2-val" class="font-black text-orange-600 font-mono-num text-xs">16.5%</span>
-                            </div>
-                            <input type="range" id="q2-range" min="5" max="40" step="0.1" value="16.5" oninput="updateCalculations()" class="retro-slider slider-q2">
-                        </div>
-
-                        <!-- Q3 -->
-                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="font-bold text-slate-700 flex items-center gap-1.5" id="lbl-q3">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span> Q3 (До 60%)
-                                </span>
-                                <span id="q3-val" class="font-black text-yellow-600 font-mono-num text-xs">22.5%</span>
-                            </div>
-                            <input type="range" id="q3-range" min="10" max="60" step="0.1" value="22.5" oninput="updateCalculations()" class="retro-slider slider-q3">
-                        </div>
-
-                        <!-- Q4 -->
-                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="font-bold text-slate-700 flex items-center gap-1.5" id="lbl-q4">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Q4 (До 80%)
-                                </span>
-                                <span id="q4-val" class="font-black text-emerald-600 font-mono-num text-xs">31.5%</span>
-                            </div>
-                            <input type="range" id="q4-range" min="20" max="80" step="0.1" value="31.5" oninput="updateCalculations()" class="retro-slider slider-q4">
-                        </div>
-                    </div>
-
-                    <!-- Площади -->
-                    <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-600 font-medium space-y-1">
-                        <div class="flex justify-between">
-                            <span id="lbl-auc">Площадь под кривой (AUC):</span>
-                            <span id="auc-val" class="font-bold text-slate-900 font-mono-num">0.375</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span id="lbl-equality-gap">Площадь неравенства (A):</span>
-                            <span id="gap-val" class="font-bold text-red-600 font-mono-num">0.125</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Пояснения -->
-                <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3.5">
-                    <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-100 pb-2" id="info-header">
-                        💡 Методология и Инсайты
-                    </h4>
-
-                    <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
-                        <div class="bg-blue-50/50 p-2.5 rounded-lg border border-blue-100">
-                            <strong class="text-blue-900 block mb-0.5" id="info-p1-title">1. Интегрирование трапециями:</strong>
-                            <span id="info-p1-text">Индекс Джини вычисляется как отношение площади между линией равенства и кривой Лоренца к площади треугольника (0.5).</span>
-                        </div>
-
-                        <div class="bg-amber-50/50 p-2.5 rounded-lg border border-amber-100">
-                            <strong class="text-amber-900 block mb-0.5" id="info-p2-title">2. Перераспределение:</strong>
-                            <span id="info-p2-text">Прогрессивные налоги и трансферты сдвигают кривую Лоренца влево, снижая коэффициент Джини.</span>
-                        </div>
-
-                        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                            <strong class="text-slate-800 block mb-0.5" id="info-p3-title">3. Аналитический подход:</strong>
-                            <span id="info-p3-text">Официальные агрегированные индексы могут сглаживать реальный разрыв в доходах.</span>
-                        </div>
-                    </div>
-                </div>
-
+            <div class="mode-tabs">
+                <button class="mode-btn active" id="modeQuintileBtn" onclick="setSimMode('quintile')" data-i18n="modeQuintile">Квинтили и 24 страны</button>
+                <button class="mode-btn" id="modeParamBtn" onclick="setSimMode('parametric')" data-i18n="modeParam">Параметрическая модель</button>
             </div>
 
-            <!-- ПРАВАЯ КОЛОНКА: График (Точная копия Observable) -->
-            <div class="lg:col-span-7">
-                <div class="chart-box space-y-4">
-                    
-                    <!-- Шапка графика и Бейдж Джини -->
-                    <div class="flex flex-wrap justify-between items-center gap-3">
-                        <div class="text-sm font-bold text-slate-900" id="lbl-status-header">
-                            Analysis Status: Matches Kazakhstan 🇰🇿
-                        </div>
+            <div id="panelQuintile">
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin-bottom: 5px;" data-i18n="lblPreset">
+                    Выберите страну (24 экономики, World Bank):
+                </div>
+                <select id="countrySelect" class="country-select" onchange="loadCountryPreset(this.value)"></select>
 
-                        <!-- Бейдж Observable HQ -->
-                        <div class="flex items-center bg-[#004B87] text-white rounded-md overflow-hidden border-r-4 border-[#E4002B]">
-                            <span class="text-[10px] uppercase font-black tracking-widest px-3 py-1.5 opacity-90" id="lbl-gini-badge">GINI INDEX:</span>
-                            <span id="gini-score" class="text-2xl font-black font-mono-num bg-[#003360] px-3.5 py-1 text-white">
-                                0.250
-                            </span>
-                        </div>
+                <div class="vintage-control">
+                    <div class="vintage-header">
+                        <span style="color: var(--neon-red);">● <span data-i18n="lblQ1">Q1 (Беднейшие 20%):</span></span>
+                        <span class="vintage-readout" style="color: var(--neon-red);" id="q1Val">8.8%</span>
                     </div>
-
-                    <!-- Холст для рисования графика -->
-                    <div class="canvas-container">
-                        <canvas id="lorenzCanvas" width="550" height="550" class="w-full h-auto block"></canvas>
+                    <div class="radio-dial-wrap">
+                        <div class="radio-ticks"></div>
+                        <input type="range" id="q1Range" class="vintage-slider slider-red" min="1.0" max="20.0" step="0.1" value="8.8">
                     </div>
+                </div>
 
+                <div class="vintage-control">
+                    <div class="vintage-header">
+                        <span style="color: var(--neon-amber);">● <span data-i18n="lblQ2">Q1 + Q2 (Накопл. 40%):</span></span>
+                        <span class="vintage-readout" style="color: var(--neon-amber);" id="q2Val">22.1%</span>
+                    </div>
+                    <div class="radio-dial-wrap">
+                        <div class="radio-ticks"></div>
+                        <input type="range" id="q2Range" class="vintage-slider slider-amber" min="2.0" max="40.0" step="0.1" value="22.1">
+                    </div>
+                </div>
+
+                <div class="vintage-control">
+                    <div class="vintage-header">
+                        <span style="color: var(--neon-blue);">● <span data-i18n="lblQ3">Q1..Q3 (Накопл. 60%):</span></span>
+                        <span class="vintage-readout" style="color: var(--neon-blue);" id="q3Val">39.3%</span>
+                    </div>
+                    <div class="radio-dial-wrap">
+                        <div class="radio-ticks"></div>
+                        <input type="range" id="q3Range" class="vintage-slider slider-blue" min="4.0" max="60.0" step="0.1" value="39.3">
+                    </div>
+                </div>
+
+                <div class="vintage-control" style="margin-bottom: 4px;">
+                    <div class="vintage-header">
+                        <span style="color: var(--neon-emerald);">● <span data-i18n="lblQ4">Q1..Q4 (Накопл. 80%):</span></span>
+                        <span class="vintage-readout" style="color: var(--neon-emerald);" id="q4Val">61.8%</span>
+                    </div>
+                    <div class="radio-dial-wrap">
+                        <div class="radio-ticks"></div>
+                        <input type="range" id="q4Range" class="vintage-slider slider-emerald" min="8.0" max="80.0" step="0.1" value="61.8">
+                    </div>
                 </div>
             </div>
 
+            <div id="panelParametric" style="display: none;">
+                <div class="vintage-control">
+                    <div class="vintage-header">
+                        <span style="color: var(--neon-blue);">● <span data-i18n="ineqSliderLabel">Степень концентрации (α):</span></span>
+                        <span class="vintage-readout" style="color: var(--neon-blue);" id="alphaReadout">α = 2.10</span>
+                    </div>
+                    <div class="radio-dial-wrap">
+                        <div class="radio-ticks"></div>
+                        <input type="range" id="ineqSlider" class="vintage-slider slider-blue" min="0" max="60" step="1" value="22">
+                    </div>
+                </div>
+
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary);" data-i18n="lorenzPresetsTitle">
+                    Эталонные профили:
+                </div>
+                <div class="preset-grid">
+                    <button class="btn-preset" onclick="setParamPreset(0, this)" data-i18n="lpEqual">Равенство (Gini = 0.00)</button>
+                    <button class="btn-preset active" onclick="setParamPreset(22, this)" data-i18n="lpKz">Казахстан (Gini ≈ 0.29)</button>
+                    <button class="btn-preset" onclick="setParamPreset(38, this)" data-i18n="lpUsa">США (Gini ≈ 0.41)</button>
+                    <button class="btn-preset" onclick="setParamPreset(54, this)" data-i18n="lpHigh">Высокий (Gini ≈ 0.56)</button>
+                </div>
+            </div>
+
+            <div class="formula-box">
+                Gini = A / (A + B) = 1 − 2 × AUC ∈ [0, 1]
+            </div>
+
+            <div class="callout emerald" style="margin-top: 8px;">
+                <strong data-i18n="lorenzGeomTitle">Геометрия и выпуклость кривой</strong>
+                <span data-i18n="lorenzGeomText">A — площадь между линией 45° и кривой Лоренца; B = AUC — площадь под кривой (A + B = 0.5). Доля каждого следующего квинтиля не меньше предыдущего, поэтому кривая выпукла вниз.</span>
+            </div>
         </div>
 
-    </main>
+        <div style="display: grid; gap: 12px;">
+            <div class="status-banner">
+                <div style="font-size: 12.5px; font-weight: 700;">
+                    <span style="color: var(--text-secondary);" data-i18n="matchStatus">Профиль:</span>
+                    <span id="countryMatchTag" style="color: var(--neon-blue); margin-left: 6px;">Kazakhstan 🇰🇿 (World Bank PIP)</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span class="badge badge-red" id="badgeAreaA">Площадь A: 0.146</span>
+                    <span class="badge badge-blue" id="badgeAuc">AUC (B): 0.354</span>
+                </div>
+            </div>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-200 bg-white py-3.5 text-center text-xs text-slate-500 font-medium">
-        Developed for AlmaU 2026 • School of Digital Technologies & Economics
-    </footer>
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <span data-i18n="kpiGini">Индекс Джини</span>
+                    <strong style="color: var(--neon-red);" id="kpiGiniVal">0.292</strong>
+                </div>
+                <div class="kpi-card">
+                    <span data-i18n="kpiAuc">Площадь AUC</span>
+                    <strong style="color: var(--neon-blue);" id="kpiAucVal">0.354</strong>
+                </div>
+                <div class="kpi-card">
+                    <span data-i18n="kpiAreaA">Разрыв (A)</span>
+                    <strong style="color: var(--neon-violet);" id="kpiGapVal">0.146</strong>
+                </div>
+                <div class="kpi-card">
+                    <span data-i18n="kpiQ1">Нижний Q1 (20%)</span>
+                    <strong style="color: var(--neon-red);" id="kpiQ1Val">8.8%</strong>
+                </div>
+                <div class="kpi-card">
+                    <span data-i18n="kpiQ5">Верхний Q5 (20%)</span>
+                    <strong style="color: var(--neon-amber);" id="kpiQ5Val">38.2%</strong>
+                </div>
+                <div class="kpi-card">
+                    <span data-i18n="kpiRatio">Разрыв Q5 / Q1</span>
+                    <strong style="color: var(--neon-emerald);" id="kpiRatioVal">4.3x</strong>
+                </div>
+            </div>
 
-    <!-- Logic Engine -->
-    <script>
-        const globalInequalityDatabase = [
-            { country: "South Africa 🇿🇦", q1: 2.5,  q2: 7.0,  q3: 13.0, q4: 22.5, q5: 100 },
-            { country: "Brazil 🇧🇷",       q1: 3.0,  q2: 8.5,  q3: 15.0, q4: 24.5, q5: 100 },
-            { country: "Colombia 🇨🇴",     q1: 3.2,  q2: 8.8,  q3: 15.2, q4: 24.8, q5: 100 },
-            { country: "Chile 🇨🇱",        q1: 4.0,  q2: 9.5,  q3: 15.8, q4: 25.2, q5: 100 },
-            { country: "Mexico 🇲🇽",       q1: 4.5,  q2: 10.2, q3: 16.5, q4: 25.8, q5: 100 },
-            { country: "United States 🇺🇸", q1: 5.0,  q2: 11.2, q3: 17.5, q4: 26.5, q5: 100 },
-            { country: "China 🇨🇳",        q1: 5.2,  q2: 11.5, q3: 17.8, q4: 26.8, q5: 100 },
-            { country: "Philippines 🇵🇭",  q1: 5.5,  q2: 12.0, q3: 18.2, q4: 27.2, q5: 100 },
-            { country: "India 🇮🇳",        q1: 6.0,  q2: 12.8, q3: 19.0, q4: 28.0, q5: 100 },
-            { country: "Egypt 🇪🇬",        q1: 6.8,  q2: 13.5, q3: 19.8, q4: 28.8, q5: 100 },
-            { country: "United Kingdom 🇬🇧",q1: 7.2,  q2: 14.2, q3: 20.5, q4: 29.5, q5: 100 },
-            { country: "Israel 🇮🇱",       q1: 7.0,  q2: 14.0, q3: 20.3, q4: 29.3, q5: 100 },
-            { country: "Japan 🇯🇵",        q1: 7.5,  q2: 14.8, q3: 21.0, q4: 30.0, q5: 100 },
-            { country: "New Zealand 🇳🇿",  q1: 7.6,  q2: 15.0, q3: 21.2, q4: 30.2, q5: 100 },
-            { country: "Australia 🇦🇺",    q1: 7.8,  q2: 15.2, q3: 21.5, q4: 30.5, q5: 100 },
-            { country: "South Korea 🇰🇷",   q1: 8.0,  q2: 15.5, q3: 21.8, q4: 30.8, q5: 100 },
-            { country: "Italy 🇮🇹",        q1: 7.4,  q2: 14.6, q3: 20.9, q4: 29.9, q5: 100 },
-            { country: "Greece 🇬🇷",       q1: 7.5,  q2: 14.7, q3: 21.0, q4: 30.0, q5: 100 },
-            { country: "Kazakhstan 🇰🇿",    q1: 9.0,  q2: 16.5, q3: 22.5, q4: 31.5, q5: 100 },
-            { country: "Luxembourg 🇱🇺",    q1: 9.2,  q2: 16.8, q3: 22.8, q4: 31.8, q5: 100 },
-            { country: "Sweden 🇸🇪",       q1: 9.5,  q2: 17.2, q3: 23.2, q4: 32.2, q5: 100 },
-            { country: "Norway 🇳🇴",       q1: 9.8,  q2: 17.5, q3: 23.5, q4: 32.5, q5: 100 },
-            { country: "Iceland 🇮🇸",       q1: 10.2, q2: 18.0, q3: 24.0, q4: 33.0, q5: 100 },
-            { country: "Slovenia 🇸🇮",     q1: 10.5, q2: 18.3, q3: 24.3, q4: 33.3, q5: 100 }
-        ];
+            <div class="grid-2">
+                <div class="svg-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                        <span style="font-size: 12.5px; font-weight: 700; color: var(--neon-red);" data-i18n="lorenzChartTitle">Кривая Лоренца (накопленные доли)</span>
+                        <span class="badge badge-red" id="chartGiniBadge">GINI: 0.292</span>
+                    </div>
+                    <!-- Квадратный viewBox 460x460: шаг 20% по X (72px) равен шагу 20% по Y (72px) -->
+                    <svg id="svgLorenz" viewBox="0 0 460 460"></svg>
+                </div>
 
-        let currentLang = 'RU';
+                <div class="svg-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                        <span style="font-size: 12.5px; font-weight: 700; color: var(--neon-amber);" data-i18n="quintileChartTitle">Доля совокупного дохода по квинтилям (%)</span>
+                        <span class="badge badge-emerald" id="convexStatusBadge">ВЫПУКЛАЯ (OK)</span>
+                    </div>
+                    <svg id="svgQuintiles" viewBox="0 0 460 460"></svg>
+                </div>
+            </div>
 
-        const dict = {
-            RU: {
-                hdrTitle: "Global Income Inequality Sandbox",
-                hdrSubtitle: "Симулятор кривой Лоренца и индекса Джини • Almaty Management University",
-                lblPreset: "Выберите страну (24 Экономики):",
-                matchStatus: "Анализ совпадения:",
-                analysisMatch: "Analysis Status: Matches",
-                lblGiniBadge: "GINI INDEX:",
-                slidersTitle: "🎛️ Настройка квинтилей",
-                slidersSubtitle: "Накопительные доли доходов населения (от Q1 до Q4)",
-                lblQ1: "Q1 (Бедные 20%)",
-                lblQ2: "Q2 (До 40%)",
-                lblQ3: "Q3 (До 60%)",
-                lblQ4: "Q4 (До 80%)",
-                lblAuc: "Площадь под кривой (AUC):",
-                lblEqualityGap: "Площадь неравенства (A):",
-                infoHeader: "💡 Методология и Инсайты",
-                infoP1Title: "1. Интегрирование трапециями:",
-                infoP1Text: "Индекс Джини вычисляется как отношение площади между линией равенства и кривой Лоренца к площади треугольника (0.5).",
-                infoP2Title: "2. Перераспределение:",
-                infoP2Text: "Прогрессивные налоги и трансферты сдвигают кривую Лоренца влево, снижая коэффициент Джини.",
-                infoP3Title: "3. Аналитический подход:",
-                infoP3Text: "Официальные агрегированные индексы могут сглаживать реальный разрыв в доходах.",
-                xAxisLabel: "Population Share (Cumulative) →",
-                yAxisLabel: "↑ National Income Share (Cumulative)",
-                customProfile: "Custom Profile"
-            },
-            EN: {
-                hdrTitle: "Global Income Inequality Sandbox",
-                hdrSubtitle: "Lorenz Curve & Gini Index Simulator • Almaty Management University",
-                lblPreset: "Select Country (24 Economies):",
-                matchStatus: "Match Status:",
-                analysisMatch: "Analysis Status: Matches",
-                lblGiniBadge: "GINI INDEX:",
-                slidersTitle: "🎛️ Quintile Controls",
-                slidersSubtitle: "Cumulative Population Income Shares (Q1 to Q4)",
-                lblQ1: "Q1 (Bottom 20%)",
-                lblQ2: "Q2 (Cumulative 40%)",
-                lblQ3: "Q3 (Cumulative 60%)",
-                lblQ4: "Q4 (Cumulative 80%)",
-                lblAuc: "Area Under Curve (AUC):",
-                lblEqualityGap: "Inequality Area (A):",
-                infoHeader: "💡 Methodology & Insights",
-                infoP1Title: "1. Trapezoidal Integration:",
-                infoP1Text: "The Gini Index is computed as the ratio between the equality line and the Lorenz curve over total area (0.5).",
-                infoP2Title: "2. Redistribution:",
-                infoP2Text: "Progressive taxes and welfare transfers shift the Lorenz curve leftward, reducing inequality.",
-                infoP3Title: "3. Empirical Critical View:",
-                infoP3Text: "Official indicators may smooth out real wealth disparities. Quintile analysis reveals hidden gaps.",
-                xAxisLabel: "Population Share (Cumulative) →",
-                yAxisLabel: "↑ National Income Share (Cumulative)",
-                customProfile: "Custom Profile"
-            }
-        };
+            <div class="grid-2" style="gap: 12px;">
+                <div class="callout" style="margin-top: 0;">
+                    <strong data-i18n="quickReadLeft">Как читать кривую Лоренца</strong>
+                    <span data-i18n="quickReadLeftText">Чем сильнее красный прогиб вниз от зелёной линии 45°, тем больше площадь A и выше коэффициент Джини. При абсолютном равенстве кривая совпадает с диагональю (Gini = 0).</span>
+                </div>
+                <div class="callout amber" style="margin-top: 0;">
+                    <strong data-i18n="quickReadRight">Как читать столбцы квинтилей</strong>
+                    <span data-i18n="quickReadRightText">Зелёный пунктир 20% — равное распределение между пятью группами по 20% населения. Сравнение Q5 и Q1 показывает масштаб разрыва между верхним и нижним квинтилями.</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        const selectElem = document.getElementById('country-select');
-        globalInequalityDatabase.forEach((item, index) => {
-            const opt = document.createElement('option');
-            opt.value = index;
-            opt.innerText = item.country;
-            if(item.country.includes("Kazakhstan")) opt.selected = true;
-            selectElem.appendChild(opt);
-        });
+    <div class="grid-2" style="margin-bottom: 18px;">
+        <div class="card">
+            <h3 data-i18n="measTableTitle">Сравнение измерителей неравенства</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th data-i18n="mCol1">Показатель</th>
+                        <th data-i18n="mCol2">Что показывает</th>
+                        <th data-i18n="mCol3">Сильная сторона</th>
+                        <th data-i18n="mCol4">Ограничение</th>
+                    </tr>
+                </thead>
+                <tbody id="ineqMeasuresBody"></tbody>
+            </table>
+        </div>
 
-        function loadCountryPreset(index) {
-            const country = globalInequalityDatabase[index];
-            document.getElementById('q1-range').value = country.q1;
-            document.getElementById('q2-range').value = country.q2;
-            document.getElementById('q3-range').value = country.q3;
-            document.getElementById('q4-range').value = country.q4;
-            updateCalculations();
+        <div class="card">
+            <h3 data-i18n="povTypesTitle">Три типа черты бедности (Poverty Line)</h3>
+            <div style="display: grid; gap: 9px; margin-top: 8px;" id="povTypesList"></div>
+        </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 18px;">
+        <div class="card">
+            <h3 data-i18n="hardMeasTitle">4 причины, почему измерение бедности и неравенства трудно</h3>
+            <div style="display: grid; gap: 9px; margin-top: 8px;" id="hardMeasList"></div>
+        </div>
+
+        <div class="card">
+            <h3>
+                <span data-i18n="mobilityTitle">Экономическая мобильность и Great Gatsby Curve</span>
+                <span class="badge badge-violet">MOBILITY &amp; EQUITY</span>
+            </h3>
+            <p style="margin-bottom: 8px;" data-i18n="mobilityText1">Статический снимок распределения (кривая Лоренца за один год) не показывает перемещения людей между доходными группами во времени и между поколениями (intergenerational mobility). Временная бедность требует страхования и стабилизации дохода, тогда как хроническая — инвестиций в человеческий капитал, навыки и образование.</p>
+            <div class="callout violet">
+                <strong data-i18n="gatsbyTitle">Кривая Великого Гэтсби (Great Gatsby Curve)</strong>
+                <span data-i18n="gatsbyText">Международные исследования фиксируют отрицательную связь между текущим уровнем неравенства и межпоколенческой мобильностью: чем выше коэффициент Джини, тем сильнее доход детей зависит от стартовых возможностей родителей.</span>
+            </div>
+            <div class="callout amber" style="margin-top: 10px;">
+                <strong data-i18n="ladderTitle">Лестница измерения благосостояния</strong>
+                <span data-i18n="ladderText">Денежный доход до налогов → Ресурсы после налогов и трансфертов → Фактическое потребление домохозяйства → Многомерная депривация.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>
+            <span data-i18n="trapsTitle">Методологические заметки: как правильно читать кривую Лоренца и индекс Джини</span>
+            <span class="badge badge-amber">INSIGHTS</span>
+        </h3>
+        <div class="grid-3" style="margin-top: 8px;" id="trapsGrid"></div>
+    </div>
+
+</main>
+
+<footer data-i18n="footerText">
+    Школа цифровых технологий и экономики AlmaU • 2026 • Курс «Микроэкономика»
+</footer>
+
+<script>
+'use strict';
+
+let currentLang = 'ru';
+let simMode = 'quintile';
+let isApplyingPreset = false;
+
+const GLOBAL_DATABASE = [
+    { country: "Slovenia 🇸🇮",       giniRef: 0.244, q1: 10.1, q2: 24.8, q3: 43.2, q4: 65.8 },
+    { country: "Iceland 🇮🇸",        giniRef: 0.261, q1: 9.6,  q2: 23.8, q3: 41.8, q4: 64.2 },
+    { country: "Norway 🇳🇴",         giniRef: 0.277, q1: 9.2,  q2: 23.0, q3: 40.6, q4: 63.0 },
+    { country: "Sweden 🇸🇪",         giniRef: 0.289, q1: 8.8,  q2: 22.3, q3: 39.7, q4: 62.1 },
+    { country: "Kazakhstan 🇰🇿",     giniRef: 0.292, q1: 8.8,  q2: 22.1, q3: 39.3, q4: 61.8 },
+    { country: "Luxembourg 🇱🇺",     giniRef: 0.328, q1: 7.7,  q2: 20.1, q3: 36.8, q4: 59.3 },
+    { country: "South Korea 🇰🇷",    giniRef: 0.331, q1: 7.4,  q2: 19.8, q3: 36.6, q4: 59.2 },
+    { country: "Japan 🇯🇵",          giniRef: 0.334, q1: 7.5,  q2: 19.7, q3: 36.3, q4: 58.9 },
+    { country: "New Zealand 🇳🇿",    giniRef: 0.340, q1: 7.3,  q2: 19.4, q3: 35.9, q4: 58.5 },
+    { country: "Australia 🇦🇺",      giniRef: 0.343, q1: 7.2,  q2: 19.2, q3: 35.7, q4: 58.3 },
+    { country: "Greece 🇬🇷",         giniRef: 0.344, q1: 7.1,  q2: 19.1, q3: 35.6, q4: 58.3 },
+    { country: "Italy 🇮🇹",          giniRef: 0.348, q1: 6.9,  q2: 18.8, q3: 35.3, q4: 58.1 },
+    { country: "United Kingdom 🇬🇧", giniRef: 0.351, q1: 7.0,  q2: 18.8, q3: 35.1, q4: 57.7 },
+    { country: "India 🇮🇳",          giniRef: 0.357, q1: 7.3,  q2: 19.0, q3: 34.8, q4: 56.8 },
+    { country: "Egypt 🇪🇬",          giniRef: 0.360, q1: 7.4,  q2: 19.0, q3: 34.6, q4: 56.4 },
+    { country: "China 🇨🇳",          giniRef: 0.371, q1: 6.7,  q2: 18.0, q3: 33.7, q4: 55.8 },
+    { country: "Israel 🇮🇱",         giniRef: 0.379, q1: 6.1,  q2: 17.1, q3: 32.9, q4: 55.5 },
+    { country: "Philippines 🇵🇭",    giniRef: 0.407, q1: 6.1,  q2: 16.5, q3: 31.1, q4: 52.8 },
+    { country: "United States 🇺🇸",  giniRef: 0.411, q1: 5.5,  q2: 15.7, q3: 30.6, q4: 53.0 },
+    { country: "Chile 🇨🇱",          giniRef: 0.430, q1: 5.7,  q2: 15.5, q3: 29.7, q4: 51.1 },
+    { country: "Mexico 🇲🇽",         giniRef: 0.435, q1: 5.6,  q2: 15.3, q3: 29.4, q4: 50.8 },
+    { country: "Brazil 🇧🇷",         giniRef: 0.520, q1: 3.9,  q2: 11.7, q3: 23.9, q4: 43.9 },
+    { country: "Colombia 🇨🇴",       giniRef: 0.548, q1: 3.4,  q2: 10.6, q3: 22.1, q4: 41.6 },
+    { country: "South Africa 🇿🇦",   giniRef: 0.630, q1: 2.4,  q2: 7.4,  q3: 16.2, q4: 33.4 }
+];
+
+const I18N = {
+    ru: {
+        mainTitle: 'Кривая Лоренца, измерение неравенства и бедности',
+        mainSub: 'Микроэкономика • Школа цифровых технологий и экономики',
+        t1Eye: 'Позитивный анализ и измерители распределения',
+        t1Title: 'Как читать данные о неравенстве, бедности и кривой Лоренца',
+        t1Lead: 'Тема посвящена позитивному анализу распределения доходов, построению кривой Лоренца, расчёту коэффициента Джини и компромиссу между равенством и экономической эффективностью (equity vs. efficiency). Ключевое правило: отличать саму экономическую концепцию неравенства от конкретного статистического измерителя.',
+        lorenzCtrlTitle: 'Модель кривой Лоренца и Джини',
+        lorenzCtrlDesc: 'Выберите страну (24 экономики), настройте квинтили Q1–Q4 или параметрическую кривую.',
+        modeQuintile: 'Квинтили и 24 страны',
+        modeParam: 'Параметрическая модель',
+        lblPreset: 'Выберите страну (24 экономики, World Bank):',
+        lblQ1: 'Q1 (Беднейшие 20%):',
+        lblQ2: 'Q1 + Q2 (Накопл. 40%):',
+        lblQ3: 'Q1..Q3 (Накопл. 60%):',
+        lblQ4: 'Q1..Q4 (Накопл. 80%):',
+        ineqSliderLabel: 'Степень концентрации (α):',
+        lorenzPresetsTitle: 'Эталонные профили:',
+        lpEqual: 'Равенство (Gini = 0.00)',
+        lpKz: 'Казахстан (Gini ≈ 0.29)',
+        lpUsa: 'США (Gini ≈ 0.41)',
+        lpHigh: 'Высокий (Gini ≈ 0.56)',
+        lorenzGeomTitle: 'Геометрия и выпуклость кривой',
+        lorenzGeomText: 'A — площадь между линией 45° и кривой Лоренца; B = AUC — площадь под кривой (A + B = 0.5). Доля каждого следующего квинтиля не меньше предыдущего, поэтому кривая выпукла вниз.',
+        matchStatus: 'Профиль:',
+        kpiGini: 'Индекс Джини',
+        kpiAuc: 'Площадь AUC',
+        kpiAreaA: 'Разрыв (A)',
+        kpiQ1: 'Нижний Q1 (20%)',
+        kpiQ5: 'Верхний Q5 (20%)',
+        kpiRatio: 'Разрыв Q5 / Q1',
+        lorenzChartTitle: 'Кривая Лоренца (накопленные доли)',
+        quintileChartTitle: 'Доля совокупного дохода по квинтилям (%)',
+        quickReadLeft: 'Как читать кривую Лоренца',
+        quickReadLeftText: 'Чем сильнее красный прогиб вниз от зелёной линии 45°, тем больше площадь A и выше коэффициент Джини. При абсолютном равенстве кривая совпадает с диагональю (Gini = 0).',
+        quickReadRight: 'Как читать столбцы квинтилей',
+        quickReadRightText: 'Зелёный пунктир 20% — равное распределение между пятью группами по 20% населения. Сравнение Q5 и Q1 показывает масштаб разрыва между верхним и нижним квинтилями.',
+        measTableTitle: 'Сравнение измерителей неравенства',
+        mCol1: 'Показатель',
+        mCol2: 'Что показывает',
+        mCol3: 'Сильная сторона',
+        mCol4: 'Ограничение',
+        povTypesTitle: 'Три типа черты бедности (Poverty Line)',
+        hardMeasTitle: '4 причины, почему измерение бедности и неравенства трудно',
+        mobilityTitle: 'Экономическая мобильность и Great Gatsby Curve',
+        mobilityText1: 'Статический снимок распределения (кривая Лоренца за один год) не показывает перемещения людей между доходными группами во времени и между поколениями (intergenerational mobility). Временная бедность требует страхования и стабилизации дохода, тогда как хроническая — инвестиций в человеческий капитал, навыки и образование.',
+        gatsbyTitle: 'Кривая Великого Гэтсби (Great Gatsby Curve)',
+        gatsbyText: 'Международные исследования фиксируют отрицательную связь между текущим уровнем неравенства и межпоколенческой мобильностью: чем выше коэффициент Джини, тем сильнее доход детей зависит от стартовых возможностей родителей.',
+        ladderTitle: 'Лестница измерения благосостояния',
+        ladderText: 'Денежный доход до налогов → Ресурсы после налогов и трансфертов → Фактическое потребление домохозяйства → Многомерная депривация.',
+        trapsTitle: 'Методологические заметки: как правильно читать кривую Лоренца и индекс Джини',
+        footerText: 'Школа цифровых технологий и экономики AlmaU • 2026 • Курс «Микроэкономика»'
+    },
+    en: {
+        mainTitle: 'Lorenz Curve, Inequality, and Poverty Measurement',
+        mainSub: 'Microeconomics • School of Digital Technologies and Economics',
+        t1Eye: 'Positive Analysis & Distribution Measures',
+        t1Title: 'How to Read Data on Inequality, Poverty, and the Lorenz Curve',
+        t1Lead: 'This topic covers positive analysis of income distribution, constructing the Lorenz curve, calculating the Gini coefficient, and the trade-off between equity and economic efficiency. A fundamental rule is to separate the economic concept of inequality from the specific statistical measure.',
+        lorenzCtrlTitle: 'Lorenz Curve & Gini Model',
+        lorenzCtrlDesc: 'Select an economy (24 countries), tune quintiles Q1–Q4, or use the parametric curve.',
+        modeQuintile: 'Quintiles & 24 Countries',
+        modeParam: 'Parametric Model',
+        lblPreset: 'Select Economy (24 Countries, World Bank):',
+        lblQ1: 'Q1 (Bottom 20%):',
+        lblQ2: 'Q1 + Q2 (Cum. 40%):',
+        lblQ3: 'Q1..Q3 (Cum. 60%):',
+        lblQ4: 'Q1..Q4 (Cum. 80%):',
+        ineqSliderLabel: 'Concentration parameter (α):',
+        lorenzPresetsTitle: 'Reference profiles:',
+        lpEqual: 'Equality (Gini = 0.00)',
+        lpKz: 'Kazakhstan (Gini ≈ 0.29)',
+        lpUsa: 'United States (Gini ≈ 0.41)',
+        lpHigh: 'High (Gini ≈ 0.56)',
+        lorenzGeomTitle: 'Geometry & Convexity of Curve',
+        lorenzGeomText: 'Area A lies between the 45° line and the Lorenz curve; B = AUC is under the curve (A + B = 0.5). Each quintile share is at least as large as the previous one, keeping the curve convex.',
+        matchStatus: 'Profile:',
+        kpiGini: 'Gini Index',
+        kpiAuc: 'Area (AUC)',
+        kpiAreaA: 'Inequality (A)',
+        kpiQ1: 'Bottom Q1 (20%)',
+        kpiQ5: 'Top Q5 (20%)',
+        kpiRatio: 'Q5 / Q1 Ratio',
+        lorenzChartTitle: 'Lorenz Curve (Cumulative Shares)',
+        quintileChartTitle: 'Aggregate Income Share by Quintile (%)',
+        quickReadLeft: 'How to Read the Lorenz Curve',
+        quickReadLeftText: 'The deeper the red dip below the green 45° line, the larger area A and the higher the Gini coefficient. Under perfect equality, the curve matches the 45° line (Gini = 0).',
+        quickReadRight: 'How to Read Quintile Bars',
+        quickReadRightText: 'The green 20% dashed line shows equal shares across five 20% population groups. Comparing Q5 against Q1 highlights the gap between top and bottom quintiles.',
+        measTableTitle: 'Comparison of Inequality Measures',
+        mCol1: 'Measure',
+        mCol2: 'What It Shows',
+        mCol3: 'Strength',
+        mCol4: 'Limitation',
+        povTypesTitle: 'Three Types of Poverty Lines',
+        hardMeasTitle: '4 Reasons Why Measuring Inequality and Poverty Is Difficult',
+        mobilityTitle: 'Economic Mobility & the Great Gatsby Curve',
+        mobilityText1: 'A static snapshot (a single-year Lorenz curve) does not reveal movement across income groups over time or across generations (intergenerational mobility). Temporary poverty calls for insurance and income stabilization, whereas persistent poverty calls for investments in human capital, skills, and education.',
+        gatsbyTitle: 'The Great Gatsby Curve',
+        gatsbyText: 'Cross-country research finds a negative correlation between current inequality and intergenerational mobility: the higher the Gini index, the more strongly children’s earnings depend on parental background.',
+        ladderTitle: 'Welfare Measurement Ladder',
+        ladderText: 'Pretax cash income → Post-tax & transfer resources → Actual household consumption → Multidimensional deprivation.',
+        trapsTitle: 'Methodological Notes: How to Interpret the Lorenz Curve & Gini Index',
+        footerText: 'School of Digital Technologies and Economics AlmaU • 2026 • Microeconomics Course'
+    }
+};
+
+const DATA = {
+    ineqMeasures: {
+        ru: [
+            ['Квинтили', 'Доли дохода по 20% населения', 'Интуитивность и наглядность', 'Не показывает распределение внутри групп'],
+            ['Коэффициент Джини', 'Общую концентрацию (0–1)', 'Одно число для межстранового сравнения', 'Одинаковый Gini может скрывать разную форму кривой'],
+            ['Top 1% / Top 10%', 'Концентрацию на верхнем полюсе', 'Хорошо фиксирует сверхдоходы и капитал', 'Не описывает нижнюю часть распределения'],
+            ['Расходы на потребление', 'Фактическое потребление домохозяйства', 'Ближе к реальному уровню благосостояния', 'Сложнее измерять в выборочных обследованиях']
+        ],
+        en: [
+            ['Quintiles', 'Income shares by population fifth', 'Intuitive and visual', 'Hides within-group distribution'],
+            ['Gini Coefficient', 'Overall concentration (0–1)', 'Single comparable statistic', 'Same Gini can mask different curve shapes'],
+            ['Top 1% / Top 10%', 'Top-end concentration', 'Captures top incomes and wealth dynamics', 'Says little about the bottom tail'],
+            ['Consumption Expenditure', 'Actual household consumption', 'Closer to real economic well-being', 'Harder to measure in household surveys']
+        ]
+    },
+    povTypes: {
+        ru: [
+            ['Абсолютная черта (Absolute)', 'Фиксирует минимальный реальный объём ресурсов (стоимость базовой потребительской корзины), необходимый для поддержания базового уровня жизни независимо от средних доходов в стране.'],
+            ['Относительная черта (Relative)', 'Связывает бедность с типичным уровнем жизни в данном обществе (например, 50% или 60% от медианного располагаемого дохода).'],
+            ['Административная черта (Administrative)', 'Устанавливается государством законодательно для определения права домохозяйства на адресную социальную помощь (например, черта бедности для назначения АСП в РК).']
+        ],
+        en: [
+            ['Absolute Poverty Line', 'Fixes a minimum real standard of resources (cost of a basic consumption basket) required for baseline living standards regardless of national average income.'],
+            ['Relative Poverty Line', 'Links poverty to typical living standards in a given society (e.g., 50% or 60% of median disposable income).'],
+            ['Administrative Threshold', 'Set by law to determine household eligibility for targeted social assistance (e.g., the TSA threshold in Kazakhstan).']
+        ]
+    },
+    hardMeas: {
+        ru: [
+            ['1. Неденежные трансферты и субсидии', 'Учёт только денежного дохода до налогов игнорирует натуральные трансферты, жилищные субсидии, льготы и государственные услуги.'],
+            ['2. Жизненный цикл и сглаживание потребления', 'Низкий годовой доход студента или пенсионера отражает разные стадии жизненного цикла, накопленные сбережения и доступ к кредиту.'],
+            ['3. Временные шоки vs. хроническая бедность', 'Разовые колебания годового дохода (потеря работы, неурожай, волатильность бизнеса) завышают неравенство по сравнению с постоянным доходом (permanent income).'],
+            ['4. Размер и состав домохозяйства', 'Одинаковый совокупный доход означает разный уровень благосостояния для одинокого человека и семьи из пяти человек; требуются шкалы эквивалентности.']
+        ],
+        en: [
+            ['1. In-Kind Transfers & Subsidies', 'Measuring only pretax cash income misses non-cash transfers, housing subsidies, vouchers, and public services.'],
+            ['2. Life Cycle & Consumption Smoothing', 'A low annual income for a student versus a retiree reflects different life-cycle stages, accumulated wealth, and credit access.'],
+            ['3. Transitory Shocks vs. Persistent Poverty', 'Temporary annual income fluctuations (job loss, business volatility) overstate inequality compared to permanent income.'],
+            ['4. Household Size & Equivalence', 'The same total household income yields different living standards for one person versus a family of five; equivalence scales are needed.']
+        ]
+    },
+    traps: {
+        ru: [
+            ['1. Пересечение кривых Лоренца при равном Джини', 'Две страны могут иметь одинаковый коэффициент Джини (одинаковую площадь A), но пересекающиеся кривые Лоренца: в одной меньше доля беднейшего квинтиля Q1, а в другой сильнее проседает средний класс.'],
+            ['2. Gini снизился, но бедность выросла', 'Экономический спад может сильнее сократить доходы верхней группы (ниже Gini), но при этом опустить часть домохозяйств ниже порога бедности. Индекс Джини измеряет разброс, а не абсолютный уровень дохода.'],
+            ['3. До налогов vs. после налогов и трансфертов', 'Прогрессивное налогообложение и адресные социальные трансферты сдвигают кривую Лоренца влево-вверх к линии 45°, снижая неравенство располагаемых доходов по сравнению с рыночными.']
+        ],
+        en: [
+            ['1. Intersecting Lorenz Curves with Equal Gini', 'Two countries can share the same Gini index (equal area A) yet have crossing Lorenz curves: one may have a poorer bottom quintile Q1 while the other has a squeezed middle class.'],
+            ['2. Gini Falls While Poverty Rises', 'An economic downturn can hit top incomes harder (lowering Gini) while pushing households below the poverty line. The Gini index measures dispersion, not absolute income levels.'],
+            ['3. Market vs. Post-Tax & Transfer Income', 'Progressive taxation and targeted social transfers shift the Lorenz curve up toward the 45° line, reducing disposable income inequality relative to market income.']
+        ]
+    }
+};
+
+const $ = id => document.getElementById(id);
+
+function initCountryDropdown() {
+    const sel = $('countrySelect');
+    sel.innerHTML = '';
+    GLOBAL_DATABASE.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${item.country}  —  Gini ≈ ${item.giniRef.toFixed(3)}`;
+        if (item.country.includes('Kazakhstan')) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
+
+function setSimMode(mode) {
+    simMode = mode;
+    $('modeQuintileBtn').classList.toggle('active', mode === 'quintile');
+    $('modeParamBtn').classList.toggle('active', mode === 'parametric');
+    $('panelQuintile').style.display = mode === 'quintile' ? 'block' : 'none';
+    $('panelParametric').style.display = mode === 'parametric' ? 'block' : 'none';
+    updateDashboard();
+}
+
+function loadCountryPreset(index) {
+    const c = GLOBAL_DATABASE[Number(index)];
+    if (!c) return;
+    isApplyingPreset = true;
+    $('q1Range').value = c.q1;
+    $('q2Range').value = c.q2;
+    $('q3Range').value = c.q3;
+    $('q4Range').value = c.q4;
+    isApplyingPreset = false;
+    updateDashboard();
+}
+
+function setParamPreset(val, btn) {
+    $('ineqSlider').value = val;
+    document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    updateDashboard();
+}
+
+function setLang(lang) {
+    currentLang = lang;
+    $('btnRu').classList.toggle('active', lang === 'ru');
+    $('btnEn').classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+
+    renderStaticBlocks();
+    updateDashboard();
+}
+
+function renderStaticBlocks() {
+    const L = currentLang;
+    $('ineqMeasuresBody').innerHTML = DATA.ineqMeasures[L].map(r => `<tr><td><strong style="color:var(--neon-blue);">${r[0]}</strong></td><td>${r[1]}</td><td style="color:var(--neon-emerald);">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+    $('povTypesList').innerHTML = DATA.povTypes[L].map((p, idx) => `<div class="callout ${idx===0?'':idx===1?'amber':'emerald'}" style="margin-top:0;"><strong>${p[0]}</strong><span>${p[1]}</span></div>`).join('');
+    $('hardMeasList').innerHTML = DATA.hardMeas[L].map(h => `<div class="callout" style="margin-top:0;"><strong>${h[0]}</strong><span>${h[1]}</span></div>`).join('');
+    $('trapsGrid').innerHTML = DATA.traps[L].map((t, i) => `<div class="callout ${i===0?'':i===1?'red':'emerald'}" style="margin-top:0;"><strong>${t[0]}</strong><span>${t[1]}</span></div>`).join('');
+}
+
+function updateDashboard() {
+    const L = currentLang === 'ru';
+    let cumIncPct = [0, 8.8, 22.1, 39.3, 61.8, 100];
+    let profileLabel = '';
+
+    if (simMode === 'quintile') {
+        let q1 = parseFloat($('q1Range').value);
+        let q2 = parseFloat($('q2Range').value);
+        let q3 = parseFloat($('q3Range').value);
+        let q4 = parseFloat($('q4Range').value);
+
+        if (!isApplyingPreset) {
+            if (q2 < q1) { q2 = q1; $('q2Range').value = q2; }
+            if (q3 < q2) { q3 = q2; $('q3Range').value = q3; }
+            if (q4 < q3) { q4 = q3; $('q4Range').value = q4; }
         }
 
-        /* -------------------------------------------------------------
-           Canvas Rendering Engine (Отрисовка в точности как в Observable)
-        ------------------------------------------------------------- */
-        function drawExactObservableChart(points) {
-            const canvas = document.getElementById('lorenzCanvas');
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width;
-            const h = canvas.height;
+        $('q1Val').textContent = `${q1.toFixed(1)}%`;
+        $('q2Val').textContent = `${q2.toFixed(1)}%`;
+        $('q3Val').textContent = `${q3.toFixed(1)}%`;
+        $('q4Val').textContent = `${q4.toFixed(1)}%`;
 
-            const padding = { top: 40, right: 30, bottom: 50, left: 50 };
-            const graphWidth = w - padding.left - padding.right;
-            const graphHeight = h - padding.top - padding.bottom;
+        cumIncPct = [0, q1, q2, q3, q4, 100];
 
-            ctx.clearRect(0, 0, w, h);
-
-            // 1. Отрисовка фоновой сетки (Grid)
-            ctx.strokeStyle = "#e2e8f0";
-            ctx.lineWidth = 1;
-            ctx.fillStyle = "#64748b";
-            ctx.font = "11px Inter, sans-serif";
-            ctx.textAlign = "center";
-
-            for (let i = 0; i <= 10; i++) {
-                const val = (i / 10).toFixed(1);
-                const x = padding.left + (i / 10) * graphWidth;
-                const y = padding.top + (1 - i / 10) * graphHeight;
-
-                // Вертикальные линии и метки X
-                ctx.beginPath();
-                ctx.moveTo(x, padding.top);
-                ctx.lineTo(x, padding.top + graphHeight);
-                ctx.stroke();
-                ctx.fillText(val, x, padding.top + graphHeight + 18);
-
-                // Горизонтальные линии и метки Y
-                ctx.beginPath();
-                ctx.moveTo(padding.left, y);
-                ctx.lineTo(padding.left + graphWidth, y);
-                ctx.stroke();
-
-                ctx.textAlign = "right";
-                ctx.fillText(val, padding.left - 8, y + 4);
-                ctx.textAlign = "center";
-            }
-
-            // Координаты точек на холсте Canvas
-            const canvasPoints = points.map(pt => ({
-                x: padding.left + pt.x * graphWidth,
-                y: padding.top + (1 - pt.y) * graphHeight
-            }));
-
-            // 2. ОБЛАСТЬ НЕРАВЕНСТВА (Розовая заливка строго МЕЖДУ серым пунктиром и красной кривой)
-            ctx.beginPath();
-            ctx.moveTo(canvasPoints[0].x, canvasPoints[0].y); // (0,0)
-            ctx.lineTo(canvasPoints[5].x, canvasPoints[5].y); // (1,1) по прямой линия равенства
-
-            // Идем обратно по кривой Лоренца
-            for (let i = 4; i >= 0; i--) {
-                ctx.lineTo(canvasPoints[i].x, canvasPoints[i].y);
-            }
-            ctx.closePath();
-            ctx.fillStyle = "rgba(228, 0, 43, 0.12)"; // Фирменный прозрачно-розовый цвет
-            ctx.fill();
-
-            // 3. Линия Абсолютного Равенства (Серый пунктир)
-            ctx.beginPath();
-            ctx.setLineDash([6, 6]);
-            ctx.strokeStyle = "#94a3b8";
-            ctx.lineWidth = 2;
-            ctx.moveTo(canvasPoints[0].x, canvasPoints[0].y);
-            ctx.lineTo(canvasPoints[5].x, canvasPoints[5].y);
-            ctx.stroke();
-            ctx.setLineDash([]); // Сброс пунктира
-
-            // 4. Красная Кривая Лоренца (Толстая линия Observable)
-            ctx.beginPath();
-            ctx.strokeStyle = "#E4002B";
-            ctx.lineWidth = 4;
-            ctx.moveTo(canvasPoints[0].x, canvasPoints[0].y);
-            for (let i = 1; i < canvasPoints.length; i++) {
-                ctx.lineTo(canvasPoints[i].x, canvasPoints[i].y);
-            }
-            ctx.stroke();
-
-            // 5. Синие Узловые Точки
-            canvasPoints.forEach(pt => {
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
-                ctx.fillStyle = "#004B87";
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = "#ffffff";
-                ctx.stroke();
-            });
-
-            // 6. Названия осей
-            const lang = dict[currentLang];
-            ctx.fillStyle = "#334155";
-            ctx.font = "600 11px Inter, sans-serif";
-
-            // Ось X (Справа внизу)
-            ctx.textAlign = "right";
-            ctx.fillText(lang.xAxisLabel, padding.left + graphWidth, padding.top + graphHeight + 38);
-
-            // Ось Y (Слева вверху)
-            ctx.textAlign = "left";
-            ctx.fillText(lang.yAxisLabel, padding.left - 30, padding.top - 15);
-        }
-
-        function updateCalculations() {
-            let q1 = parseFloat(document.getElementById('q1-range').value);
-            let q2 = parseFloat(document.getElementById('q2-range').value);
-            let q3 = parseFloat(document.getElementById('q3-range').value);
-            let q4 = parseFloat(document.getElementById('q4-range').value);
-
-            if (q2 < q1) { q2 = q1; document.getElementById('q2-range').value = q2; }
-            if (q3 < q2) { q3 = q2; document.getElementById('q3-range').value = q3; }
-            if (q4 < q3) { q4 = q3; document.getElementById('q4-range').value = q4; }
-
-            document.getElementById('q1-val').innerText = q1.toFixed(1) + '%';
-            document.getElementById('q2-val').innerText = q2.toFixed(1) + '%';
-            document.getElementById('q3-val').innerText = q3.toFixed(1) + '%';
-            document.getElementById('q4-val').innerText = q4.toFixed(1) + '%';
-
-            const points = [
-                { x: 0.0, y: 0.0 },
-                { x: 0.2, y: q1 / 100 },
-                { x: 0.4, y: q2 / 100 },
-                { x: 0.6, y: q3 / 100 },
-                { x: 0.8, y: q4 / 100 },
-                { x: 1.0, y: 1.0 }
-            ];
-
-            let auc = 0;
-            for (let i = 0; i < points.length - 1; i++) {
-                const width = points[i+1].x - points[i].x;
-                const meanHeight = (points[i+1].y + points[i].y) / 2;
-                auc += width * meanHeight;
-            }
-
-            let gini = 1 - 2 * auc;
-            gini = Math.max(0, Math.min(1, gini));
-            let inequalityArea = 0.5 - auc;
-
-            document.getElementById('gini-score').innerText = gini.toFixed(3);
-            document.getElementById('auc-val').innerText = auc.toFixed(3);
-            document.getElementById('gap-val').innerText = inequalityArea.toFixed(3);
-
-            const lang = dict[currentLang];
-            let minVariance = Infinity;
-            let matchName = lang.customProfile;
-
-            globalInequalityDatabase.forEach(db => {
-                const variance = Math.abs(q1 - db.q1) + Math.abs(q2 - db.q2) + Math.abs(q3 - db.q3) + Math.abs(q4 - db.q4);
-                if (variance < minVariance) {
-                    minVariance = variance;
-                    if (variance <= 3.5) {
-                        matchName = db.country;
-                    }
+        let minDiff = Infinity;
+        let bestMatch = L ? 'Пользовательский профиль (Custom)' : 'Custom Profile';
+        GLOBAL_DATABASE.forEach(db => {
+            const diff = Math.abs(q1 - db.q1) + Math.abs(q2 - db.q2) + Math.abs(q3 - db.q3) + Math.abs(q4 - db.q4);
+            if (diff < minDiff) {
+                minDiff = diff;
+                if (diff <= 0.6) {
+                    bestMatch = `${db.country} (World Bank PIP)`;
                 }
-            });
+            }
+        });
+        profileLabel = bestMatch;
+    } else {
+        const k = Number($('ineqSlider').value);
+        const alpha = 1 + (k / 20);
+        $('alphaReadout').textContent = `α = ${alpha.toFixed(2)}`;
+        const cumPop = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
+        cumIncPct = cumPop.map(p => +(Math.pow(p, alpha) * 100).toFixed(2));
+        profileLabel = L
+            ? `Параметрическая модель L(p) = p^${alpha.toFixed(2)}`
+            : `Parametric Curve L(p) = p^${alpha.toFixed(2)}`;
+    }
 
-            document.getElementById('country-match-tag').innerText = matchName;
-            document.getElementById('lbl-status-header').innerText = `${lang.analysisMatch} ${matchName}`;
+    const qShares = [];
+    for (let i = 1; i <= 5; i++) {
+        qShares.push(+(cumIncPct[i] - cumIncPct[i - 1]).toFixed(1));
+    }
 
-            // Вызов отрисовщика Canvas
-            drawExactObservableChart(points);
+    let isConvex = true;
+    for (let i = 1; i < 5; i++) {
+        if (qShares[i] + 0.05 < qShares[i - 1]) {
+            isConvex = false;
+            break;
+        }
+    }
+
+    const cumPop = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
+    const cumInc = cumIncPct.map(v => v / 100);
+    let auc = 0;
+    for (let i = 1; i <= 5; i++) {
+        auc += 0.2 * (cumInc[i - 1] + cumInc[i]) / 2;
+    }
+    const gini = Math.max(0, Math.min(1, 1 - 2 * auc));
+    const areaA = Math.max(0, 0.5 - auc);
+
+    $('countryMatchTag').textContent = profileLabel;
+    $('badgeAreaA').textContent = L ? `Площадь A: ${areaA.toFixed(3)}` : `Area A: ${areaA.toFixed(3)}`;
+    $('badgeAuc').textContent = `AUC (B): ${auc.toFixed(3)}`;
+    $('chartGiniBadge').textContent = `GINI: ${gini.toFixed(3)}`;
+
+    $('kpiGiniVal').textContent = gini.toFixed(3);
+    $('kpiAucVal').textContent = auc.toFixed(3);
+    $('kpiGapVal').textContent = areaA.toFixed(3);
+    $('kpiQ1Val').textContent = `${qShares[0].toFixed(1)}%`;
+    $('kpiQ5Val').textContent = `${qShares[4].toFixed(1)}%`;
+    $('kpiRatioVal').textContent = qShares[0] > 0.1 ? `${(qShares[4] / qShares[0]).toFixed(1)}x` : '∞';
+
+    const convBadge = $('convexStatusBadge');
+    if (isConvex) {
+        convBadge.textContent = L ? 'ВЫПУКЛАЯ (OK)' : 'CONVEX (OK)';
+        convBadge.className = 'badge badge-emerald';
+    } else {
+        convBadge.textContent = L ? 'НЕ ВЫПУКЛАЯ' : 'NON-CONVEX';
+        convBadge.className = 'badge badge-red';
+    }
+
+    drawLorenzSvg(cumPop, cumInc, gini);
+    drawQuintileBarsSvg(qShares);
+}
+
+function drawLorenzSvg(cumPop, cumInc, gini) {
+    const svgL = $('svgLorenz');
+    const L = currentLang === 'ru';
+    // Строго квадратная область построения 360x360 (каждый шаг 20% = 72x72 px)
+    const originX = 68;
+    const originY = 396;
+    const size = 360;
+    const gx = p => originX + p * size;
+    const gy = y => originY - y * size;
+
+    let html = `
+        <line x1="${originX}" y1="${originY}" x2="${originX + size + 10}" y2="${originY}" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="${originX}" y1="${originY - size - 10}" x2="${originX}" y2="${originY}" stroke="#64748b" stroke-width="1.5"/>
+        <text x="${originX + size / 2}" y="444" fill="#94a3b8" font-size="11.5" font-weight="600" text-anchor="middle">${L ? 'Накопленная доля населения (%)' : 'Cumulative Population Share (%)'}</text>
+        <text x="18" y="${originY - size / 2}" fill="#94a3b8" font-size="11.5" font-weight="600" transform="rotate(-90 18 ${originY - size / 2})" text-anchor="middle">${L ? 'Накопленная доля дохода (%)' : 'Cumulative Income Share (%)'}</text>
+        <text x="${originX - 8}" y="${originY + 14}" fill="#64748b" font-size="10" text-anchor="end">0%</text>
+    `;
+
+    [0.2, 0.4, 0.6, 0.8, 1.0].forEach(v => {
+        html += `
+            <line x1="${originX}" y1="${gy(v)}" x2="${originX + size}" y2="${gy(v)}" stroke="#262c38" stroke-width="1"/>
+            <line x1="${gx(v)}" y1="${originY - size}" x2="${gx(v)}" y2="${originY}" stroke="#262c38" stroke-width="1"/>
+            <text x="${gx(v)}" y="${originY + 17}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${Math.round(v * 100)}%</text>
+            <text x="${originX - 8}" y="${gy(v) + 4}" fill="#94a3b8" font-size="10.5" text-anchor="end">${Math.round(v * 100)}%</text>
+        `;
+    });
+
+    const aucPts = [
+        `${gx(0)},${gy(0)}`,
+        ...cumPop.slice(1).map((p, i) => `${gx(p)},${gy(cumInc[i + 1])}`),
+        `${gx(1)},${gy(0)}`
+    ].join(' ');
+    html += `<polygon points="${aucPts}" fill="rgba(56, 189, 248, 0.09)"/>`;
+
+    const areaAPts = [
+        `${gx(0)},${gy(0)}`,
+        ...cumPop.slice(1).map((p, i) => `${gx(p)},${gy(cumInc[i + 1])}`),
+        `${gx(0)},${gy(0)}`
+    ].join(' ');
+    html += `<polygon points="${areaAPts}" fill="rgba(251, 113, 133, 0.22)"/>`;
+
+    // Диагональ ровно под 45° благодаря одинаковому масштабу X и Y
+    html += `
+        <line x1="${gx(0)}" y1="${gy(0)}" x2="${gx(1)}" y2="${gy(1)}" stroke="#34d399" stroke-width="2.2" stroke-dasharray="6,4"/>
+        <text x="${gx(0.48)}" y="${gy(0.53)}" fill="#34d399" font-size="11" font-weight="bold" transform="rotate(-45 ${gx(0.48)} ${gy(0.53)})">${L ? 'Линия равенства (45°)' : 'Line of Equality (45°)'}</text>
+    `;
+
+    const curvePts = cumPop.map((p, i) => `${gx(p)},${gy(cumInc[i])}`).join(' ');
+    html += `<polyline points="${curvePts}" fill="none" stroke="#fb7185" stroke-width="3.5" stroke-linejoin="round"/>`;
+
+    cumPop.forEach((p, i) => {
+        html += `<circle cx="${gx(p)}" cy="${gy(cumInc[i])}" r="5" fill="#38bdf8" stroke="#121417" stroke-width="1.6"/>`;
+        if (i > 0 && i < 5) {
+            html += `<text x="${gx(p) + 7}" y="${gy(cumInc[i]) + 15}" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono, monospace">${(cumInc[i]*100).toFixed(1)}%</text>`;
+        }
+    });
+
+    if (gini > 0.04) {
+        html += `<text x="${gx(0.57)}" y="${gy(0.44)}" fill="#fb7185" font-size="14" font-weight="bold">A</text>`;
+    }
+    html += `<text x="${gx(0.84)}" y="${gy(0.12)}" fill="#38bdf8" font-size="13.5" font-weight="bold">B (AUC)</text>`;
+
+    svgL.innerHTML = html;
+}
+
+function drawQuintileBarsSvg(qShares) {
+    const svgQ = $('svgQuintiles');
+    const L = currentLang === 'ru';
+    const labels = L
+        ? ['Q1 (бедн.)', 'Q2', 'Q3', 'Q4', 'Q5 (богат.)']
+        : ['Q1 (bottom)', 'Q2', 'Q3', 'Q4', 'Q5 (top)'];
+    const colors = ['#fb7185', '#fbbf24', '#38bdf8', '#34d399', '#a78bfa'];
+    const maxScale = Math.max(70, Math.ceil(Math.max(...qShares) / 10) * 10);
+
+    const originX = 52;
+    const originY = 396;
+    const height = 360;
+    const width = 382;
+    const gy = val => originY - (val / maxScale) * height;
+    const eqLineY = gy(20);
+
+    let html = `
+        <line x1="${originX}" y1="${originY}" x2="${originX + width}" y2="${originY}" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="${originX}" y1="${originY - height - 10}" x2="${originX}" y2="${originY}" stroke="#64748b" stroke-width="1.5"/>
+        <text x="${originX + width / 2}" y="444" fill="#94a3b8" font-size="11.5" font-weight="600" text-anchor="middle">${L ? 'Доходные квинтили населения (по 20%)' : 'Population Income Quintiles (20% each)'}</text>
+        <text x="16" y="${originY - height / 2}" fill="#94a3b8" font-size="11.5" font-weight="600" transform="rotate(-90 16 ${originY - height / 2})" text-anchor="middle">${L ? 'Доля совокупного дохода (%)' : 'Share of Total Income (%)'}</text>
+    `;
+
+    [10, 20, 30, 40, 50, 60].forEach(v => {
+        if (v <= maxScale) {
+            html += `
+                <line x1="${originX}" y1="${gy(v)}" x2="${originX + width - 6}" y2="${gy(v)}" stroke="#262c38" stroke-width="1"/>
+                <text x="${originX - 8}" y="${gy(v) + 4}" fill="#94a3b8" font-size="10.5" text-anchor="end">${v}%</text>
+            `;
+        }
+    });
+
+    html += `
+        <line x1="${originX}" y1="${eqLineY}" x2="${originX + width - 6}" y2="${eqLineY}" stroke="#34d399" stroke-dasharray="5,4" stroke-width="1.6"/>
+        <rect x="${originX + width - 166}" y="${eqLineY - 21}" width="158" height="17" rx="4" fill="#14171c" fill-opacity="0.88"/>
+        <text x="${originX + width - 10}" y="${eqLineY - 9}" fill="#34d399" font-size="10.5" font-weight="bold" text-anchor="end">${L ? 'Линия равенства = 20%' : 'Equal Share = 20%'}</text>
+    `;
+
+    qShares.forEach((val, idx) => {
+        const bw = 54;
+        const bx = originX + 18 + idx * 72;
+        const bh = Math.max(4, (val / maxScale) * height);
+        const by = originY - bh;
+
+        let labelY = by - 7;
+        if (Math.abs(labelY - eqLineY) < 14) {
+            labelY = val >= 20 ? eqLineY - 14 : eqLineY + 15;
         }
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'RU' ? 'EN' : 'RU';
-            document.getElementById('lang-btn-text').innerText = currentLang === 'RU' ? 'EN' : 'RU';
+        html += `
+            <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="${colors[idx]}" fill-opacity="0.88"/>
+            <text x="${bx + bw / 2}" y="${labelY}" fill="#f1f5f9" font-size="11.5" font-weight="bold" font-family="JetBrains Mono, monospace" text-anchor="middle">${val.toFixed(1)}%</text>
+            <text x="${bx + bw / 2}" y="${originY + 18}" fill="#94a3b8" font-size="10.5" text-anchor="middle">${labels[idx]}</text>
+        `;
+    });
 
-            const l = dict[currentLang];
-            document.getElementById('hdr-title').innerText = l.hdrTitle;
-            document.getElementById('hdr-subtitle').innerText = l.hdrSubtitle;
-            document.getElementById('lbl-preset').innerText = l.lblPreset;
-            document.getElementById('match-status-box').childNodes[0].nodeValue = l.matchStatus + ' ';
-            document.getElementById('lbl-gini-badge').innerText = l.lblGiniBadge;
-            document.getElementById('sliders-title').innerText = l.slidersTitle;
-            document.getElementById('sliders-subtitle').innerText = l.slidersSubtitle;
-            document.getElementById('lbl-q1').childNodes[2].nodeValue = ' ' + l.lblQ1;
-            document.getElementById('lbl-q2').childNodes[2].nodeValue = ' ' + l.lblQ2;
-            document.getElementById('lbl-q3').childNodes[2].nodeValue = ' ' + l.lblQ3;
-            document.getElementById('lbl-q4').childNodes[2].nodeValue = ' ' + l.lblQ4;
-            document.getElementById('lbl-auc').innerText = l.lblAuc;
-            document.getElementById('lbl-equality-gap').innerText = l.lblEqualityGap;
-            document.getElementById('info-header').innerText = l.infoHeader;
-            document.getElementById('info-p1-title').innerText = l.infoP1Title;
-            document.getElementById('info-p1-text').innerText = l.infoP1Text;
-            document.getElementById('info-p2-title').innerText = l.infoP2Title;
-            document.getElementById('info-p2-text').innerText = l.infoP2Text;
-            document.getElementById('info-p3-title').innerText = l.infoP3Title;
-            document.getElementById('info-p3-text').innerText = l.infoP3Text;
+    svgQ.innerHTML = html;
+}
 
-            updateCalculations();
-        }
+['q1Range', 'q2Range', 'q3Range', 'q4Range'].forEach(id => {
+    $(id).addEventListener('input', updateDashboard);
+});
 
-        loadCountryPreset(18);
-    </script>
+$('ineqSlider').addEventListener('input', () => {
+    document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+    updateDashboard();
+});
+
+initCountryDropdown();
+loadCountryPreset($('countrySelect').value);
+setLang('ru');
+</script>
 </body>
 </html>
