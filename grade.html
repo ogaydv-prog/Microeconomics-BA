@@ -380,7 +380,7 @@
                         <span class="text-[10px] font-bold text-slate-400 uppercase">Сумма крайних (A/A- + F/FX)</span>
                         <div class="flex items-baseline justify-between mt-1">
                             <span id="bell-reg-sum-val" class="font-extrabold text-sm text-indigo-300">0.0%</span>
-                            <span class="text-[10px] text-slate-500">Лимит ≤30% (+10%)</span>
+                            <span class="text-[10px] text-slate-500">Норма ≤30% (допуск +5%)</span>
                         </div>
                     </div>
                     <div class="flex flex-col justify-between bg-slate-900/70 px-3 py-2 rounded-lg border border-slate-800">
@@ -858,9 +858,9 @@
             elF.className = `font-extrabold text-sm ${pctF <= 20 ? 'text-emerald-400' : 'text-rose-400'}`;
 
             elSum.textContent = `${pctSum.toFixed(1)}%`;
-            elSum.className = `font-extrabold text-sm ${pctSum <= 40 ? 'text-indigo-300' : 'text-amber-400'}`;
+            elSum.className = `font-extrabold text-sm ${pctSum <= 35 ? 'text-indigo-300' : 'text-amber-400'}`;
 
-            if (pctA <= 20 && pctF <= 20 && pctSum <= 40) {
+            if (pctA <= 20 && pctF <= 20 && pctSum <= 35) {
                 elStatus.className = 'mt-1 font-bold text-xs text-emerald-400 flex items-center gap-1.5';
                 elStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>В пределах нормы</span>';
             } else {
@@ -869,22 +869,23 @@
             }
 
             const bins = [
-                { label: '0–24 (F)', min: 0, max: 25 },
-                { label: '25–49 (FX)', min: 25, max: 50 },
-                { label: '50–59 (D/D+)', min: 50, max: 60 },
-                { label: '60–69 (C-/C)', min: 60, max: 70 },
-                { label: '70–79 (C+/B-)', min: 70, max: 80 },
-                { label: '80–89 (B/B+)', min: 80, max: 90 },
-                { label: '90–100 (A-/A)', min: 90, max: 101 }
+                { label: '0–49 (F / FX)', min: 0, max: 50 },
+                { label: '50–59 (D / D+)', min: 50, max: 60 },
+                { label: '60–69 (C- / C / C+)', min: 60, max: 70 },
+                { label: '70–79 (C+ / B- / B)', min: 70, max: 80 },
+                { label: '80–89 (B / B+)', min: 80, max: 90 },
+                { label: '90–100 (A- / A)', min: 90, max: 101 }
             ];
 
             const counts = bins.map(b => vals.filter(v => v >= b.min && v < b.max).length);
-            const centers = [12.5, 37.5, 55, 65, 75, 85, 95];
-            const widths = [25, 25, 10, 10, 10, 10, 10];
-            const normalCurve = centers.map((x, idx) => {
-                const pdf = (1 / (std * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean) / std, 2));
-                return Number((pdf * n * widths[idx]).toFixed(2));
-            });
+
+            // Нормативная (идеальная) кривая Гаусса по регламенту AlmaU (п. 8.2):
+            // доля A/A- (90–100) <= 15% и доля F/FX (<50) <= 15% (суммарно <= 30%), центр на 70 баллах
+            const idealShares = [0.15, 0.14, 0.21, 0.21, 0.14, 0.15];
+            const idealGaussianPoints = idealShares.map(share => Number((share * n).toFixed(2)));
+
+            const maxActual = Math.max(...counts, 1);
+            const yAxisCeiling = Math.max(7, Math.ceil(Math.max(maxActual, ...idealGaussianPoints)) + 2);
 
             if (bellChartInstance) bellChartInstance.destroy();
             bellChartInstance = new Chart(canvas, {
@@ -894,24 +895,39 @@
                     datasets: [
                         {
                             type: 'bar',
-                            label: 'Фактически (студентов)',
+                            label: `Фактически (студентов, N=${n})`,
                             data: counts,
                             backgroundColor: 'rgba(99, 102, 241, 0.45)',
-                            borderColor: 'rgba(129, 140, 248, 0.9)',
+                            borderColor: '#6366f1',
                             borderWidth: 1.5,
-                            borderRadius: 8
+                            borderRadius: 8,
+                            barPercentage: 0.65
                         },
                         {
                             type: 'line',
-                            label: 'Теоретическая кривая Гаусса',
-                            data: normalCurve,
-                            borderColor: '#a855f7',
-                            backgroundColor: 'rgba(168, 85, 247, 0.15)',
+                            label: 'Фактический профиль группы',
+                            data: counts.slice(),
+                            borderColor: '#c084fc',
                             borderWidth: 3,
-                            tension: 0.42,
-                            pointRadius: 4,
                             pointBackgroundColor: '#c084fc',
-                            fill: true
+                            pointBorderColor: '#ffffff',
+                            pointRadius: 4,
+                            fill: false,
+                            tension: 0.35
+                        },
+                        {
+                            type: 'line',
+                            label: 'Идеальная кривая Гаусса (регламент п. 8.2: ≤15% краёв)',
+                            data: idealGaussianPoints,
+                            borderColor: '#f59e0b',
+                            borderWidth: 3,
+                            borderDash: [6, 4],
+                            pointBackgroundColor: '#fbbf24',
+                            pointBorderColor: '#78350f',
+                            pointRadius: 4,
+                            fill: true,
+                            backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                            tension: 0.4
                         }
                     ]
                 },
@@ -919,11 +935,23 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                        legend: {
+                            display: true,
+                            labels: { color: '#cbd5e1', font: { size: 11, weight: 'bold' } }
+                        }
                     },
                     scales: {
-                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51, 65, 85, 0.35)' } },
-                        y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(51, 65, 85, 0.35)' } }
+                        x: {
+                            ticks: { color: '#94a3b8', font: { size: 10, weight: '600' } },
+                            grid: { color: 'rgba(51, 65, 85, 0.35)' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: yAxisCeiling,
+                            ticks: { color: '#94a3b8', stepSize: 1 },
+                            grid: { color: 'rgba(51, 65, 85, 0.35)' },
+                            title: { display: true, text: 'Количество студентов', color: '#64748b', font: { size: 10 } }
+                        }
                     }
                 }
             });
