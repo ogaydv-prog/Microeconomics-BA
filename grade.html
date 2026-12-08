@@ -65,12 +65,12 @@
             <!-- Вкладки переключения (вход в панель преподавателя без пароля) -->
             <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner">
                 <button id="tab-student-btn" onclick="switchMode(false)"
-                    class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-md transition-all flex items-center space-x-2">
+                    class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center space-x-2">
                     <i class="fa-solid fa-user-graduate"></i>
                     <span>Студент</span>
                 </button>
                 <button id="tab-teacher-btn" onclick="switchMode(true)"
-                    class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center space-x-2">
+                    class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-md transition-all flex items-center space-x-2">
                     <i class="fa-solid fa-chalkboard-user"></i>
                     <span>Панель преподавателя</span>
                 </button>
@@ -82,7 +82,7 @@
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         <!-- ================= РЕЖИМ СТУДЕНТА ================= -->
-        <div id="student-view" class="space-y-8 block">
+        <div id="student-view" class="space-y-8 hidden">
             <div class="max-w-2xl mx-auto text-center space-y-4 py-6">
                 <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-slate-400 bg-clip-text text-transparent">
                     Панель успеваемости студента
@@ -285,7 +285,7 @@
         </div>
 
         <!-- ================= РЕЖИМ ПРЕПОДАВАТЕЛЯ ================= -->
-        <div id="teacher-view" class="space-y-8 hidden">
+        <div id="teacher-view" class="space-y-8 block">
             
             <!-- Статистические виджеты -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -617,3 +617,689 @@
             { name: "Тухтамова Анель Романовна", activities: 10, ca1: 71.67, mc1: 71.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 60, mc2: 60.6, exam: 0, itog: 60.0, absences: [7, 10, 13, 14, 15, 22, 23, 24, 34, 37, 38] },
             { name: "Чаблина Карина Сергеевна", activities: 60, ca1: 71.67, mc1: 71.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 70, mc2: 53.9, exam: 0, itog: 53.9, absences: [7, 10, 13, 14, 15, 22, 23, 24, 28, 29, 30, 34, 35, 36, 37, 38] }
         ];
+        let students = [];
+        let currentBellMetric = 'midterm';
+        let currentAttStudentId = null;
+        let bellChartInstance = null;
+        let groupChartInstance = null;
+        let stuAttChart = null;
+        let stuActChart = null;
+        let stuExamChart = null;
+
+        const CONDUCTED_HOURS = 39;
+
+        function calcAttendancePercent(absences, expelled = false) {
+            if (expelled) return 0;
+            const absSet = new Set(absences || []);
+            let present = 0;
+            for (let h = 1; h <= CONDUCTED_HOURS; h++) {
+                if (!absSet.has(h)) present++;
+            }
+            return Math.round((present / TOTAL_ATTENDANCE_HOURS) * 100);
+        }
+
+        function calcMidterm(st) {
+            if (st.expelled) return 0;
+            const att = calcAttendancePercent(st.absences, st.expelled);
+            const vals = [att, Number(st.ca1) || 0, Number(st.mc1) || 0, Number(st.srsp2) || 0, Number(st.ca2) || 0];
+            const sum = vals.reduce((a, b) => a + b, 0);
+            return Number((sum / vals.length).toFixed(1));
+        }
+
+        function calcTotal(st) {
+            if (st.expelled) return 0;
+            if (typeof st.itog === 'number' && !isNaN(st.itog)) {
+                return Number(st.itog.toFixed(1));
+            }
+            const att = calcAttendancePercent(st.absences, st.expelled);
+            const total = att * 0.1 + (Number(st.activities) || 0) * 0.1 +
+                          (Number(st.ca1) || 0) * 0.1 + (Number(st.mc1) || 0) * 0.1 +
+                          (Number(st.ca2) || 0) * 0.1 + (Number(st.mc2) || 0) * 0.1 +
+                          (Number(st.exam) || 0) * 0.4;
+            return Number(total.toFixed(1));
+        }
+
+        function getLetterGrade(score, expelled = false) {
+            if (expelled || score < 25) return 'F';
+            if (score < 50) return 'FX';
+            if (score < 55) return 'D';
+            if (score < 60) return 'D+';
+            if (score < 65) return 'C-';
+            if (score < 70) return 'C';
+            if (score < 75) return 'C+';
+            if (score < 80) return 'B-';
+            if (score < 85) return 'B';
+            if (score < 90) return 'B+';
+            if (score < 95) return 'A-';
+            return 'A';
+        }
+
+        function getLetterBadgeClass(letter) {
+            if (letter.startsWith('A')) return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+            if (letter.startsWith('B')) return 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30';
+            if (letter.startsWith('C')) return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+            if (letter.startsWith('D')) return 'bg-orange-500/20 text-orange-300 border-orange-500/30';
+            return 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const color = type === 'error'
+                ? 'bg-rose-950 border-rose-700 text-rose-200'
+                : 'bg-slate-900 border-indigo-500/50 text-slate-100';
+            toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 ${color}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function buildInitialStudents() {
+            return platonusData.map((item, idx) => ({
+                id: 'st-' + (idx + 1),
+                name: item.name,
+                activities: item.activities,
+                ca1: item.ca1,
+                mc1: item.mc1,
+                srsp2: item.srsp2,
+                srsp2Comment: item.srsp2Comment || '',
+                ca2: item.ca2,
+                mc2: item.mc2,
+                exam: item.exam || 0,
+                itog: typeof item.itog === 'number' ? item.itog : null,
+                expelled: Boolean(item.expelled),
+                absences: Array.isArray(item.absences) ? [...item.absences] : []
+            }));
+        }
+
+        function loadStudents() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        students = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            students = buildInitialStudents();
+        }
+
+        function saveStudents() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+            } catch (e) {}
+        }
+
+        function switchMode(isTeacher) {
+            const studentView = document.getElementById('student-view');
+            const teacherView = document.getElementById('teacher-view');
+            const studentBtn = document.getElementById('tab-student-btn');
+            const teacherBtn = document.getElementById('tab-teacher-btn');
+
+            if (studentView) {
+                studentView.classList.toggle('hidden', isTeacher);
+                studentView.classList.toggle('block', !isTeacher);
+            }
+            if (teacherView) {
+                teacherView.classList.toggle('hidden', !isTeacher);
+                teacherView.classList.toggle('block', isTeacher);
+            }
+
+            const activeBtnClass = 'px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-md transition-all flex items-center space-x-2';
+            const inactiveBtnClass = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center space-x-2';
+
+            if (teacherBtn) teacherBtn.className = isTeacher ? activeBtnClass : inactiveBtnClass;
+            if (studentBtn) studentBtn.className = !isTeacher ? activeBtnClass : inactiveBtnClass;
+
+            if (isTeacher) {
+                refreshTeacherDashboard();
+            }
+        }
+
+        function updateTeacherStats() {
+            const active = students.filter(s => !s.expelled);
+            const totalCount = students.length;
+            const scores = active.map(s => calcTotal(s));
+            const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+            const passed = scores.filter(sc => sc >= 50).length;
+            const passRate = active.length ? Math.round((passed / active.length) * 100) : 0;
+
+            let bestName = '—';
+            let bestVal = -1;
+            active.forEach(s => {
+                const sc = calcTotal(s);
+                if (sc > bestVal) {
+                    bestVal = sc;
+                    bestName = `${s.name.split(' ')[0]} (${sc.toFixed(1)})`;
+                }
+            });
+
+            document.getElementById('stat-total-students').textContent = totalCount;
+            document.getElementById('stat-average-grade').textContent = avg.toFixed(1);
+            document.getElementById('stat-average-letter').textContent = getLetterGrade(avg);
+            document.getElementById('stat-pass-rate').textContent = passRate + '%';
+            document.getElementById('stat-best-student').textContent = bestName;
+        }
+
+        function setBellMetric(metric) {
+            currentBellMetric = metric;
+            const metrics = ['mc1', 'ca1', 'srsp2', 'ca2', 'mc2', 'exam', 'total', 'midterm'];
+            metrics.forEach(m => {
+                const btn = document.getElementById('bell-btn-' + m);
+                if (!btn) return;
+                if (m === metric) {
+                    btn.className = m === 'midterm'
+                        ? 'px-2.5 py-1 rounded-lg bg-purple-600 text-white transition-all'
+                        : 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition-all';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all';
+                }
+            });
+            renderBellCurve();
+        }
+
+        function getMetricValues(metric) {
+            const active = students.filter(s => !s.expelled);
+            return active.map(s => {
+                if (metric === 'total') return calcTotal(s);
+                if (metric === 'midterm') return calcMidterm(s);
+                return Number(s[metric]) || 0;
+            });
+        }
+
+        function renderBellCurve() {
+            const canvas = document.getElementById('bellCurveCanvas');
+            if (!canvas) return;
+            const vals = getMetricValues(currentBellMetric);
+            const n = vals.length || 1;
+            const mean = vals.reduce((a, b) => a + b, 0) / n;
+            const variance = vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / n;
+            const std = Math.sqrt(variance) || 1;
+
+            document.getElementById('bell-mean-val').textContent = mean.toFixed(1);
+            document.getElementById('bell-std-val').textContent = std.toFixed(1);
+
+            const countA = vals.filter(v => v >= 90).length;
+            const countF = vals.filter(v => v < 50).length;
+            const pctA = (countA / n) * 100;
+            const pctF = (countF / n) * 100;
+            const pctSum = pctA + pctF;
+
+            const elA = document.getElementById('bell-reg-a-val');
+            const elF = document.getElementById('bell-reg-f-val');
+            const elSum = document.getElementById('bell-reg-sum-val');
+            const elStatus = document.getElementById('bell-reg-status');
+
+            elA.textContent = `${pctA.toFixed(1)}% (${countA} чел.)`;
+            elA.className = `font-extrabold text-sm ${pctA <= 20 ? 'text-emerald-400' : 'text-amber-400'}`;
+
+            elF.textContent = `${pctF.toFixed(1)}% (${countF} чел.)`;
+            elF.className = `font-extrabold text-sm ${pctF <= 20 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+            elSum.textContent = `${pctSum.toFixed(1)}%`;
+            elSum.className = `font-extrabold text-sm ${pctSum <= 40 ? 'text-indigo-300' : 'text-amber-400'}`;
+
+            if (pctA <= 20 && pctF <= 20 && pctSum <= 40) {
+                elStatus.className = 'mt-1 font-bold text-xs text-emerald-400 flex items-center gap-1.5';
+                elStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>В пределах нормы</span>';
+            } else {
+                elStatus.className = 'mt-1 font-bold text-xs text-amber-400 flex items-center gap-1.5';
+                elStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>Отклонение от нормы</span>';
+            }
+
+            const bins = [
+                { label: '0–24 (F)', min: 0, max: 25 },
+                { label: '25–49 (FX)', min: 25, max: 50 },
+                { label: '50–59 (D/D+)', min: 50, max: 60 },
+                { label: '60–69 (C-/C)', min: 60, max: 70 },
+                { label: '70–79 (C+/B-)', min: 70, max: 80 },
+                { label: '80–89 (B/B+)', min: 80, max: 90 },
+                { label: '90–100 (A-/A)', min: 90, max: 101 }
+            ];
+
+            const counts = bins.map(b => vals.filter(v => v >= b.min && v < b.max).length);
+            const centers = [12.5, 37.5, 55, 65, 75, 85, 95];
+            const widths = [25, 25, 10, 10, 10, 10, 10];
+            const normalCurve = centers.map((x, idx) => {
+                const pdf = (1 / (std * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean) / std, 2));
+                return Number((pdf * n * widths[idx]).toFixed(2));
+            });
+
+            if (bellChartInstance) bellChartInstance.destroy();
+            bellChartInstance = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: bins.map(b => b.label),
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Фактически (студентов)',
+                            data: counts,
+                            backgroundColor: 'rgba(99, 102, 241, 0.45)',
+                            borderColor: 'rgba(129, 140, 248, 0.9)',
+                            borderWidth: 1.5,
+                            borderRadius: 8
+                        },
+                        {
+                            type: 'line',
+                            label: 'Теоретическая кривая Гаусса',
+                            data: normalCurve,
+                            borderColor: '#a855f7',
+                            backgroundColor: 'rgba(168, 85, 247, 0.15)',
+                            borderWidth: 3,
+                            tension: 0.42,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#c084fc',
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51, 65, 85, 0.35)' } },
+                        y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(51, 65, 85, 0.35)' } }
+                    }
+                }
+            });
+        }
+
+        function renderGroupChart() {
+            const canvas = document.getElementById('groupPerformanceChart');
+            if (!canvas) return;
+            const labels = students.map(s => s.name.split(' ')[0]);
+            const attData = students.map(s => calcAttendancePercent(s.absences, s.expelled));
+            const actData = students.map(s => s.activities);
+            const ca1Data = students.map(s => s.ca1);
+            const mc1Data = students.map(s => s.mc1);
+            const srsp2Data = students.map(s => s.srsp2);
+            const ca2Data = students.map(s => s.ca2);
+            const midData = students.map(s => calcMidterm(s));
+            const mc2Data = students.map(s => s.mc2);
+            const examData = students.map(s => s.exam);
+            const totData = students.map(s => calcTotal(s));
+
+            if (groupChartInstance) groupChartInstance.destroy();
+            groupChartInstance = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Пос', data: attData, backgroundColor: '#10b981' },
+                        { label: 'Акт', data: actData, backgroundColor: '#14b8a6' },
+                        { label: 'ТК1', data: ca1Data, backgroundColor: '#3b82f6' },
+                        { label: 'РК1', data: mc1Data, backgroundColor: '#f59e0b' },
+                        { label: 'СРСП2', data: srsp2Data, backgroundColor: '#06b6d4' },
+                        { label: 'ТК2', data: ca2Data, backgroundColor: '#6366f1' },
+                        { label: 'Пром', data: midData, backgroundColor: '#a855f7' },
+                        { label: 'РК2', data: mc2Data, backgroundColor: '#f97316' },
+                        { label: 'Экз', data: examData, backgroundColor: '#f43f5e' },
+                        { label: 'Итог', data: totData, backgroundColor: '#8b5cf6' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.25)' } },
+                        y: { beginAtZero: true, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51, 65, 85, 0.35)' } }
+                    }
+                }
+            });
+        }
+
+        function renderStudentsTable() {
+            const tbody = document.getElementById('students-table-body');
+            const emptyState = document.getElementById('empty-state');
+            if (!tbody) return;
+
+            const query = (document.getElementById('teacher-search-input')?.value || '').trim().toLowerCase();
+            const filtered = students.filter(s => s.name.toLowerCase().includes(query));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+            if (emptyState) emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map((st, idx) => {
+                const att = calcAttendancePercent(st.absences, st.expelled);
+                const mid = calcMidterm(st);
+                const tot = calcTotal(st);
+                const letter = getLetterGrade(tot, st.expelled);
+                const badgeCls = getLetterBadgeClass(letter);
+
+                return `
+                <tr class="hover:bg-slate-800/40 transition-colors ${st.expelled ? 'opacity-55' : ''}">
+                    <td class="py-2.5 px-2 text-center text-xs text-slate-500 font-mono">${idx + 1}</td>
+                    <td class="py-2.5 px-2">
+                        <div class="text-xs font-bold text-slate-100">${st.name}</div>
+                        ${st.expelled ? '<span class="text-[10px] text-rose-400 font-semibold">Отчислен</span>' : ''}
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center">
+                        <button onclick="openAttendanceModal('${st.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-xs font-bold transition-all">
+                            ${att}%
+                        </button>
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center">
+                        <input type="number" step="0.1" min="0" max="100" value="${st.activities}" onchange="updateStudentField('${st.id}', 'activities', this.value)"
+                            class="w-12 bg-slate-950 border border-slate-800 rounded-lg px-1 py-1 text-center text-xs text-teal-300 font-semibold focus:outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center">
+                        <input type="number" step="0.01" min="0" max="100" value="${st.ca1}" onchange="updateStudentField('${st.id}', 'ca1', this.value)"
+                            class="w-14 bg-slate-950 border border-slate-800 rounded-lg px-1 py-1 text-center text-xs text-blue-300 font-semibold focus:outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center">
+                        <input type="number" step="0.01" min="0" max="100" value="${st.mc1}" onchange="updateStudentField('${st.id}', 'mc1', this.value)"
+                            class="w-14 bg-slate-950 border border-slate-800 rounded-lg px-1 py-1 text-center text-xs text-amber-300 font-semibold focus:outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center bg-cyan-950/15">
+                        <input type="number" step="0.1" min="0" max="100" value="${st.srsp2}" onchange="updateStudentField('${st.id}', 'srsp2', this.value)"
+                            class="w-12 bg-slate-950 border border-cyan-900/40 rounded-lg px-1 py-1 text-center text-xs text-cyan-300 font-bold focus:outline-none focus:border-cyan-400">
+                    </td>
+                    <td class="py-2.5 px-2 bg-cyan-950/15">
+                        <input type="text" value="${(st.srsp2Comment || '').replace(/"/g, '&quot;')}" onchange="updateStudentField('${st.id}', 'srsp2Comment', this.value)"
+                            class="w-full bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-cyan-400">
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center">
+                        <input type="number" step="0.1" min="0" max="100" value="${st.ca2}" onchange="updateStudentField('${st.id}', 'ca2', this.value)"
+                            class="w-12 bg-slate-950 border border-slate-800 rounded-lg px-1 py-1 text-center text-xs text-indigo-300 font-semibold focus:outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center bg-purple-950/20">
+                        <span class="text-xs font-extrabold text-purple-300">${mid.toFixed(1)}</span>
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center">
+                        <input type="number" step="0.1" min="0" max="100" value="${st.mc2}" onchange="updateStudentField('${st.id}', 'mc2', this.value)"
+                            class="w-14 bg-slate-950 border border-slate-800 rounded-lg px-1 py-1 text-center text-xs text-orange-300 font-bold focus:outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="py-2.5 px-1.5 text-center">
+                        <input type="number" step="0.1" min="0" max="100" value="${st.exam}" onchange="updateStudentField('${st.id}', 'exam', this.value)"
+                            class="w-12 bg-slate-950 border border-slate-800 rounded-lg px-1 py-1 text-center text-xs text-rose-300 font-semibold focus:outline-none focus:border-indigo-500">
+                    </td>
+                    <td class="py-2.5 px-2 text-right bg-indigo-950/15">
+                        <input type="number" step="0.1" min="0" max="100" value="${tot.toFixed(1)}" onchange="updateStudentField('${st.id}', 'itog', this.value)"
+                            class="w-14 bg-slate-950 border border-indigo-500/40 rounded-lg px-1 py-1 text-right text-xs text-white font-extrabold focus:outline-none focus:border-indigo-400">
+                    </td>
+                    <td class="py-2.5 px-2 text-center">
+                        <span class="inline-block px-2 py-0.5 rounded-md border text-[11px] font-black ${badgeCls}">${letter}</span>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function updateStudentField(id, field, rawVal) {
+            const st = students.find(s => s.id === id);
+            if (!st) return;
+            if (field === 'srsp2Comment') {
+                st.srsp2Comment = rawVal;
+            } else if (field === 'itog') {
+                const v = parseFloat(rawVal);
+                st.itog = isNaN(v) ? null : Math.max(0, Math.min(100, v));
+            } else {
+                const v = parseFloat(rawVal);
+                st[field] = isNaN(v) ? 0 : Math.max(0, Math.min(100, v));
+                if (field === 'exam' && st[field] > 0) {
+                    st.itog = null;
+                }
+            }
+            saveStudents();
+            refreshTeacherDashboard();
+            showToast('Оценка обновлена');
+        }
+
+        function refreshTeacherDashboard() {
+            updateTeacherStats();
+            renderBellCurve();
+            renderGroupChart();
+            renderStudentsTable();
+        }
+
+        function openAttendanceModal(id) {
+            const st = students.find(s => s.id === id);
+            if (!st) return;
+            currentAttStudentId = id;
+            document.getElementById('att-modal-student-name').textContent = st.name;
+
+            const absSet = new Set(st.absences || []);
+            const grid = document.getElementById('attendance-dates-grid');
+            grid.innerHTML = weekLabels.map((lbl, wIdx) => {
+                const h1 = wIdx * 3 + 1;
+                const h2 = wIdx * 3 + 2;
+                const h3 = wIdx * 3 + 3;
+                const hrs = [h1, h2, h3];
+                const checkboxes = hrs.map((h, i) => {
+                    const conducted = h <= CONDUCTED_HOURS;
+                    const checked = conducted && !absSet.has(h);
+                    return `
+                    <label class="flex items-center gap-1.5 text-[11px] ${conducted ? 'text-slate-300 cursor-pointer' : 'text-slate-600 cursor-not-allowed'}">
+                        <input type="checkbox" class="att-hour-cb accent-emerald-500 rounded" data-hour="${h}" ${checked ? 'checked' : ''} ${conducted ? '' : 'disabled'} onchange="updateAttModalPreview()">
+                        <span>Ч.${i + 1} (${h})</span>
+                    </label>`;
+                }).join('');
+                return `
+                <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                    <span class="text-xs font-semibold text-slate-300">${lbl}</span>
+                    <div class="flex items-center gap-3">${checkboxes}</div>
+                </div>`;
+            }).join('');
+
+            updateAttModalPreview();
+            const modal = document.getElementById('attendance-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function updateAttModalPreview() {
+            const cbs = Array.from(document.querySelectorAll('.att-hour-cb'));
+            const present = cbs.filter(cb => !cb.disabled && cb.checked).length;
+            const pct = Math.round((present / TOTAL_ATTENDANCE_HOURS) * 100);
+            document.getElementById('att-modal-percent').textContent = pct + '%';
+            document.getElementById('att-modal-hours').textContent = `(${present} из ${TOTAL_ATTENDANCE_HOURS} ч)`;
+        }
+
+        function toggleAllAttendance(state) {
+            document.querySelectorAll('.att-hour-cb').forEach(cb => {
+                if (!cb.disabled) cb.checked = state;
+            });
+            updateAttModalPreview();
+        }
+
+        function saveAttendanceDetails() {
+            const st = students.find(s => s.id === currentAttStudentId);
+            if (!st) return;
+            const newAbs = [];
+            document.querySelectorAll('.att-hour-cb').forEach(cb => {
+                const h = Number(cb.dataset.hour);
+                if (!cb.disabled && !cb.checked) newAbs.push(h);
+            });
+            st.absences = newAbs;
+            saveStudents();
+            closeAttendanceModal();
+            refreshTeacherDashboard();
+            showToast('Посещаемость сохранена');
+        }
+
+        function closeAttendanceModal() {
+            const modal = document.getElementById('attendance-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function confirmReset() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function resetAllData() {
+            localStorage.removeItem(STORAGE_KEY);
+            students = buildInitialStudents();
+            closeConfirmModal();
+            refreshTeacherDashboard();
+            showToast('База сброшена к исходным значениям');
+        }
+
+        function exportToCSV() {
+            const headers = ['№', 'Студент', 'Посещаемость (%)', 'Активность', 'ТК1', 'РК1', 'СРСП-2', 'Комментарий СРСП-2', 'ТК2', 'Пром. итог', 'РК2', 'Экзамен', 'Итог', 'Оценка'];
+            const rows = students.map((s, idx) => {
+                const att = calcAttendancePercent(s.absences, s.expelled);
+                const mid = calcMidterm(s);
+                const tot = calcTotal(s);
+                const letter = getLetterGrade(tot, s.expelled);
+                return [
+                    idx + 1,
+                    `"${s.name}"`,
+                    att,
+                    s.activities,
+                    s.ca1,
+                    s.mc1,
+                    s.srsp2,
+                    `"${(s.srsp2Comment || '').replace(/"/g, '""')}"`,
+                    s.ca2,
+                    mid.toFixed(1),
+                    s.mc2,
+                    s.exam,
+                    tot.toFixed(1),
+                    letter
+                ].join(';');
+            });
+            const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ALMAU_Microeconomics_2026_Grades.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Ведомость экспортирована в CSV');
+        }
+
+        function handleSearchKeyDown(e) {
+            if (e.key === 'Enter') searchStudentGrade();
+        }
+
+        function toggleStudentAttDetails() {
+            const box = document.getElementById('student-att-details');
+            const icon = document.getElementById('student-att-toggle-icon');
+            const isHidden = box.classList.contains('hidden');
+            box.classList.toggle('hidden', !isHidden);
+            icon.textContent = isHidden ? 'Свернуть ▴' : 'Развернуть ▾';
+        }
+
+        function searchStudentGrade() {
+            const q = (document.getElementById('student-search-input')?.value || '').trim().toLowerCase();
+            const card = document.getElementById('student-result-card');
+            const notFound = document.getElementById('student-not-found');
+            if (!q) {
+                card.classList.add('hidden');
+                notFound.classList.add('hidden');
+                return;
+            }
+            const st = students.find(s => s.name.toLowerCase().includes(q));
+            if (!st) {
+                card.classList.add('hidden');
+                notFound.classList.remove('hidden');
+                return;
+            }
+            notFound.classList.add('hidden');
+            card.classList.remove('hidden');
+
+            const att = calcAttendancePercent(st.absences, st.expelled);
+            const mid = calcMidterm(st);
+            const tot = calcTotal(st);
+            const letter = getLetterGrade(tot, st.expelled);
+
+            document.getElementById('sr-name').textContent = st.name;
+            document.getElementById('sr-midterm-score').textContent = mid.toFixed(1);
+            document.getElementById('sr-total-score').textContent = tot.toFixed(1);
+            document.getElementById('sr-letter').textContent = letter;
+
+            document.getElementById('sr-val-attendance').textContent = `${att} / 100`;
+            document.getElementById('sr-val-activities').textContent = `${st.activities} / 100`;
+            document.getElementById('sr-val-ca1').textContent = `${st.ca1} / 100`;
+            document.getElementById('sr-val-mc1').textContent = `${st.mc1} / 100`;
+            document.getElementById('sr-val-srsp2').textContent = `${st.srsp2} / 100`;
+            document.getElementById('sr-val-ca2').textContent = `${st.ca2} / 100`;
+            document.getElementById('sr-val-mc2').textContent = `${st.mc2} / 100`;
+            document.getElementById('sr-val-exam').textContent = `${st.exam} / 100`;
+            document.getElementById('sr-srsp2-comment').textContent = st.srsp2Comment || '—';
+
+            document.getElementById('val-att-text').textContent = `${att}%`;
+            document.getElementById('finalCircleLetter').textContent = letter;
+            document.getElementById('finalCircleScore').textContent = tot.toFixed(1);
+
+            const circle = document.getElementById('finalScoreCircle');
+            const circumference = 251.2;
+            const offset = circumference - (Math.min(100, Math.max(0, tot)) / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            const absSet = new Set(st.absences || []);
+            const attGrid = document.getElementById('student-att-list-grid');
+            attGrid.innerHTML = weekLabels.map((lbl, wIdx) => {
+                const hrs = [wIdx * 3 + 1, wIdx * 3 + 2, wIdx * 3 + 3];
+                const status = hrs.map(h => {
+                    if (h > CONDUCTED_HOURS) return '<span class="text-slate-500">•</span>';
+                    return absSet.has(h) ? '<span class="text-rose-400 font-bold">Н</span>' : '<span class="text-emerald-400 font-bold">✓</span>';
+                }).join(' ');
+                return `<div class="bg-slate-900 px-3 py-2 rounded-lg border border-slate-800 flex justify-between text-xs"><span class="text-slate-400">${lbl}</span><span>${status}</span></div>`;
+            }).join('');
+
+            if (stuAttChart) stuAttChart.destroy();
+            stuAttChart = new Chart(document.getElementById('attendanceBarChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Посещено', 'Пропущено/осталось'],
+                    datasets: [{ data: [att, 100 - att], backgroundColor: ['#10b981', '#1e293b'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
+            });
+
+            if (stuActChart) stuActChart.destroy();
+            stuActChart = new Chart(document.getElementById('activityLineChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Акт', 'ТК1', 'СРСП2', 'ТК2'],
+                    datasets: [{ data: [st.activities, st.ca1, st.srsp2, st.ca2], backgroundColor: ['#14b8a6', '#3b82f6', '#06b6d4', '#6366f1'], borderRadius: 4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } }, y: { display: false, max: 100 } } }
+            });
+
+            if (stuExamChart) stuExamChart.destroy();
+            stuExamChart = new Chart(document.getElementById('examGaugeChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['РК1', 'РК2'],
+                    datasets: [{ data: [st.mc1, st.mc2], backgroundColor: ['#f59e0b', '#f97316'], borderRadius: 4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }, y: { display: false, max: 100 } } }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStudents();
+            const tSearch = document.getElementById('teacher-search-input');
+            if (tSearch) tSearch.addEventListener('input', renderStudentsTable);
+            switchMode(true);
+        });
+    </script>
+</body>
+</html>
