@@ -575,7 +575,7 @@
     </footer>
 
     <script>
-        const STORAGE_KEY = 'almau_micro_ba_students_2026_srsp2_v2';
+        const STORAGE_KEY = 'almau_micro_ba_students_2026_rk2_v3';
         const TOTAL_ATTENDANCE_HOURS = 45;
 
         const weekLabels = [
@@ -597,25 +597,25 @@
         ];
 
         const platonusData = [
-            { name: "Айболқызы Алиназ", activities: 30, ca1: 65.00, mc1: 65.00, srsp2: 62, srsp2Comment: "Сделаны 4 ошибки. Краткий вывод.", ca2: 73, mc2: 79.7, exam: 0, itog: 40.0, absences: [] },
-            { name: "Айткали Амир Русланулы", activities: 30, ca1: 74.33, mc1: 74.33, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 75, mc2: 45.4, exam: 0, itog: 65.4, absences: [4, 10] },
-            { name: "Амантай Әмина Бейбітқызы", activities: 50, ca1: 68.33, mc1: 68.33, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Вывод сформулирован.", ca2: 82, mc2: 51.4, exam: 0, itog: 61.4, absences: [13, 25, 26, 27] },
-            { name: "Гуляев Никита Константинович", activities: 45, ca1: 79.00, mc1: 79.00, srsp2: 62, srsp2Comment: "Сделаны 5 ошибок. Развёрнутый анализ с источниками.", ca2: 74, mc2: 34.8, exam: 0, itog: 52.0, absences: [4, 5, 10, 13, 14, 15, 22, 23, 24, 34, 37] },
-            { name: "Ефремов Далир Игоревич", activities: 90, ca1: 91.67, mc1: 91.67, srsp2: 87, srsp2Comment: "Сделаны 2 ошибки. Подробный разбор квинтилей.", ca2: 93, mc2: 87.9, exam: 0, itog: 92.5, absences: [] },
-            { name: "Жалпакова Ажар Бауыржановна", activities: 85, ca1: 76.67, mc1: 76.67, srsp2: 92, srsp2Comment: "Сделана 1 ошибка. Анализ разрыва доходов выполнен.", ca2: 87, mc2: 73.6, exam: 0, itog: 46.8, absences: [7, 13, 16, 17, 18, 22, 23, 24] },
-            { name: "Казумов Руслан", activities: 10, ca1: 56.00, mc1: 56.00, srsp2: 85, srsp2Comment: "Указаны причины распределения.", ca2: 52, mc2: 0, exam: 0, itog: 24.5, absences: [10, 13, 14, 15, 31, 32, 33] },
-            { name: "Канатова Сауле Канатовна", activities: 40, ca1: 76.67, mc1: 76.67, srsp2: 92, srsp2Comment: "Сделана 1 ошибка. Содержательный разбор квинтилей.", ca2: 82, mc2: 67.4, exam: 0, itog: 42.7, absences: [19] },
-            { name: "Ким Екатерина Максимовна", activities: 5, ca1: 57.67, mc1: 57.67, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 40, mc2: 0, exam: 0, itog: 50.0, absences: [1, 2, 3, 4, 5, 6, 7, 10, 13, 22, 23, 24, 28, 31, 32, 33, 34, 37, 38] },
-            { name: "Курбанов Игорь Сергеевич", activities: 10, ca1: 75.00, mc1: 75.00, srsp2: 85, srsp2Comment: "Сделаны 2 ошибки. Сопоставление с данными Всемирного банка.", ca2: 65, mc2: 48.3, exam: 0, itog: 58.3, absences: [4, 10, 13, 14, 25, 26, 28, 29, 30, 34, 35, 36] },
-            { name: "Құдайберген Бақыт Нұрланұлы", activities: 5, ca1: 50.00, mc1: 50.00, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 45, mc2: 0, exam: 0, itog: 50.0, absences: [7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22, 23, 24, 25, 26, 27] },
-            { name: "Марат Жанибек Досжанұлы", activities: 0, ca1: 0.00, mc1: 0.00, srsp2: 0, srsp2Comment: "Отчислен", ca2: 0, mc2: 0, exam: 0, itog: 0.0, expelled: true, absences: [] },
-            { name: "Мехтипур Альберт Мерабович", activities: 15, ca1: 76.67, mc1: 76.67, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 65, mc2: 66.5, exam: 0, itog: 52.0, absences: [7, 10, 13, 14, 15, 28, 31, 32, 33, 37, 38] },
-            { name: "Рамазанова Аяла Амиржановна", activities: 40, ca1: 61.67, mc1: 61.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 67, mc2: 57.8, exam: 0, itog: 67.8, absences: [10, 13, 14, 15, 25] },
-            { name: "Снесарев Даниил Сергеевич", activities: 95, ca1: 81.67, mc1: 81.67, srsp2: 92, srsp2Comment: "Сделана 1 ошибка. Анализ по квинтилям выполнен.", ca2: 90, mc2: 78.7, exam: 0, itog: 85.7, absences: [7, 10, 13, 14, 15, 25, 26, 27, 31] },
-            { name: "Ткаченко Алина Евгеньевна", activities: 30, ca1: 65.00, mc1: 65.00, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Краткий вывод.", ca2: 66, mc2: 58.5, exam: 0, itog: 68.5, absences: [7, 10, 13, 14, 15] },
-            { name: "Тойбай Тогжан Талғатқызы", activities: 87, ca1: 69.00, mc1: 69.00, srsp2: 62, srsp2Comment: "Сделаны 4 ошибки. Краткий вывод.", ca2: 65, mc2: 63.7, exam: 0, itog: 40.7, absences: [4, 5, 10, 13, 14, 15, 22, 23, 24, 28, 29, 30, 34, 37, 38] },
-            { name: "Тухтамова Анель Романовна", activities: 10, ca1: 71.67, mc1: 71.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 60, mc2: 60.6, exam: 0, itog: 60.0, absences: [7, 10, 13, 14, 15, 22, 23, 24, 34, 37, 38] },
-            { name: "Чаблина Карина Сергеевна", activities: 60, ca1: 71.67, mc1: 71.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 70, mc2: 53.9, exam: 0, itog: 53.9, absences: [7, 10, 13, 14, 15, 22, 23, 24, 28, 29, 30, 34, 35, 36, 37, 38] }
+            { name: "Айболқызы Алиназ", activities: 30, ca1: 65.00, mc1: 65.00, srsp2: 62, srsp2Comment: "Сделаны 4 ошибки. Краткий вывод.", ca2: 73, mc2: 79.7, exam: 0, itog: 39.6, absences: [] },
+            { name: "Айткали Амир Русланулы", activities: 30, ca1: 74.33, mc1: 74.33, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 75, mc2: 65.4, exam: 0, itog: 34.4, absences: [4, 10] },
+            { name: "Амантай Әмина Бейбітқызы", activities: 50, ca1: 68.33, mc1: 68.33, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Вывод сформулирован.", ca2: 82, mc2: 61.4, exam: 0, itog: 42.0, absences: [13, 25, 26, 27] },
+            { name: "Гуляев Никита Константинович", activities: 45, ca1: 79.00, mc1: 79.00, srsp2: 62, srsp2Comment: "Сделаны 5 ошибок. Развёрнутый анализ с источниками.", ca2: 74, mc2: 52.0, exam: 0, itog: 38.8, absences: [4, 5, 10, 13, 14, 15, 22, 23, 24, 34, 37] },
+            { name: "Ефремов Далир Игоревич", activities: 90, ca1: 91.67, mc1: 91.67, srsp2: 87, srsp2Comment: "Сделаны 2 ошибки. Подробный разбор квинтилей.", ca2: 93, mc2: 92.5, exam: 0, itog: 54.2, absences: [] },
+            { name: "Жалпакова Ажар Бауыржановна", activities: 85, ca1: 76.67, mc1: 76.67, srsp2: 92, srsp2Comment: "Сделана 1 ошибка. Анализ разрыва доходов выполнен.", ca2: 87, mc2: 73.6, exam: 0, itog: 48.0, absences: [7, 13, 16, 17, 18, 22, 23, 24] },
+            { name: "Казумов Руслан", activities: 10, ca1: 56.00, mc1: 56.00, srsp2: 85, srsp2Comment: "Указаны причины распределения.", ca2: 52, mc2: 0.0, exam: 0, itog: 28.3, absences: [10, 13, 14, 15, 31, 32, 33] },
+            { name: "Канатова Сауле Канатовна", activities: 40, ca1: 76.67, mc1: 76.67, srsp2: 92, srsp2Comment: "Сделана 1 ошибка. Содержательный разбор квинтилей.", ca2: 82, mc2: 67.4, exam: 0, itog: 44.5, absences: [19] },
+            { name: "Ким Екатерина Максимовна", activities: 5, ca1: 57.67, mc1: 57.67, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 40, mc2: 52.0, exam: 0, itog: 22.0, absences: [1, 2, 3, 4, 5, 6, 7, 10, 13, 22, 23, 24, 28, 31, 32, 33, 34, 37, 38] },
+            { name: "Курбанов Игорь Сергеевич", activities: 10, ca1: 75.00, mc1: 75.00, srsp2: 85, srsp2Comment: "Сделаны 2 ошибки. Сопоставление с данными Всемирного банка.", ca2: 65, mc2: 58.3, exam: 0, itog: 36.7, absences: [4, 10, 13, 14, 25, 26, 28, 29, 30, 34, 35, 36] },
+            { name: "Құдайберген Бақыт Нұрланұлы", activities: 5, ca1: 50.00, mc1: 50.00, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 45, mc2: 50.0, exam: 0, itog: 21.5, absences: [7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22, 23, 24, 25, 26, 27] },
+            { name: "Марат Жанибек Досжанұлы", activities: 0, ca1: 0.00, mc1: 0.00, srsp2: 0, srsp2Comment: "Отчислен", ca2: 0, mc2: 0.0, exam: 0, itog: 0.0, expelled: true, absences: [] },
+            { name: "Мехтипур Альберт Мерабович", activities: 15, ca1: 76.67, mc1: 76.67, srsp2: 0, srsp2Comment: "Задание не сдано", ca2: 65, mc2: 52.0, exam: 0, itog: 29.8, absences: [7, 10, 13, 14, 15, 28, 31, 32, 33, 37, 38] },
+            { name: "Рамазанова Аяла Амиржановна", activities: 40, ca1: 61.67, mc1: 61.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 67, mc2: 67.8, exam: 0, itog: 39.1, absences: [10, 13, 14, 15, 25] },
+            { name: "Снесарев Даниил Сергеевич", activities: 95, ca1: 81.67, mc1: 81.67, srsp2: 92, srsp2Comment: "Сделана 1 ошибка. Анализ по квинтилям выполнен.", ca2: 90, mc2: 85.7, exam: 0, itog: 50.8, absences: [7, 10, 13, 14, 15, 25, 26, 27, 31] },
+            { name: "Ткаченко Алина Евгеньевна", activities: 30, ca1: 65.00, mc1: 65.00, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Краткий вывод.", ca2: 66, mc2: 68.5, exam: 0, itog: 38.8, absences: [7, 10, 13, 14, 15] },
+            { name: "Тойбай Тогжан Талғатқызы", activities: 87, ca1: 69.00, mc1: 69.00, srsp2: 62, srsp2Comment: "Сделаны 4 ошибки. Краткий вывод.", ca2: 65, mc2: 63.7, exam: 0, itog: 40.2, absences: [4, 5, 10, 13, 14, 15, 22, 23, 24, 28, 29, 30, 34, 37, 38] },
+            { name: "Тухтамова Анель Романовна", activities: 10, ca1: 71.67, mc1: 71.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 60, mc2: 60.6, exam: 0, itog: 35.8, absences: [7, 10, 13, 14, 15, 22, 23, 24, 34, 37, 38] },
+            { name: "Чаблина Карина Сергеевна", activities: 60, ca1: 71.67, mc1: 71.67, srsp2: 82, srsp2Comment: "Сделаны 2 ошибки. Основной вывод сформулирован.", ca2: 70, mc2: 53.9, exam: 0, itog: 39.4, absences: [7, 10, 13, 14, 15, 22, 23, 24, 28, 29, 30, 34, 35, 36, 37, 38] }
         ];
         let students = [];
         let currentBellMetric = 'midterm';
@@ -652,10 +652,24 @@
                 return Number(st.itog.toFixed(1));
             }
             const att = calcAttendancePercent(st.absences, st.expelled);
+            const examVal = Number(st.exam) || 0;
+            if (examVal === 0) {
+                const comps = [
+                    att,
+                    Number(st.activities) || 0,
+                    Number(st.ca1) || 0,
+                    Number(st.mc1) || 0,
+                    Number(st.srsp2) || 0,
+                    Number(st.ca2) || 0,
+                    Number(st.mc2) || 0
+                ];
+                const avgComps = comps.reduce((a, b) => a + b, 0) / comps.length;
+                return Number((avgComps * 0.6).toFixed(1));
+            }
             const total = att * 0.1 + (Number(st.activities) || 0) * 0.1 +
                           (Number(st.ca1) || 0) * 0.1 + (Number(st.mc1) || 0) * 0.1 +
                           (Number(st.ca2) || 0) * 0.1 + (Number(st.mc2) || 0) * 0.1 +
-                          (Number(st.exam) || 0) * 0.4;
+                          examVal * 0.4;
             return Number(total.toFixed(1));
         }
 
@@ -1051,9 +1065,7 @@
             } else {
                 const v = parseFloat(rawVal);
                 st[field] = isNaN(v) ? 0 : Math.max(0, Math.min(100, v));
-                if (field === 'exam' && st[field] > 0) {
-                    st.itog = null;
-                }
+                st.itog = null;
             }
             saveStudents();
             refreshTeacherDashboard();
